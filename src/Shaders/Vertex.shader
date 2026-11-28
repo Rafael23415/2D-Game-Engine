@@ -1,14 +1,14 @@
 #version 330 core
 
 in vec3 position;
-in vec3 color;
+in vec2 texCoord;
 
-out vec3 Color;
+out vec2 TextCoord;
 
 uniform mat4 transform;
 
 void main()
 {
-    Color = color;
+    TextCoord = texCoord;
     gl_Position = transform * vec4(position, 1.0);
 }

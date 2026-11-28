@@ -7,11 +7,10 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <stdexcept>
 #include <fstream>
-#include <iostream>
-
 #include <filesystem>
 
 #include "Debug.h"
+#include "Transform.h"
 
 namespace Engineering2D
 {
@@ -71,14 +70,13 @@ namespace Engineering2D
 	// Graphics
 	// ---------------------------------------------------------
 
-	void Graphics::GetShaderSource(const std::string path, std::string& sourceCode)
+	void Graphics::GetShaderSource(const std::string& path, std::string& sourceCode)
 	{
-		std::string line = "";
-
 		std::ifstream file(path.c_str());
 
 		if (file.is_open())
 		{
+			std::string line;
 			while (std::getline(file, line))
 			{
 				sourceCode += line + "\n";
@@ -101,7 +99,7 @@ namespace Engineering2D
 		if (!success)
 		{
 			glGetShaderInfoLog(shader, 512, NULL, infoLog);
-			std::cout << "ERROR::SHADER::" << (type == GL_VERTEX_SHADER ? "VERTEX" : "FRAGMENT") << "::COMPILATION_FAILED\n" << infoLog << std::endl;
+			Debug::LogError("ERROR::SHADER::", (type == GL_VERTEX_SHADER ? "VERTEX" : "FRAGMENT"), "::COMPILATION_FAILED\n", infoLog);
 			glDeleteShader(shader);
 			return 0;
 		}
@@ -150,7 +148,7 @@ namespace Engineering2D
 		glGetProgramiv(shaderProgram, GL_LINK_STATUS, &success);
 		if (!success) {
 			glGetProgramInfoLog(shaderProgram, 512, NULL, infoLog);
-			std::cout << "ERROR::SHADER::PROGRAM::LINKING_FAILED\n" << infoLog << std::endl;
+			Debug::LogError("ERROR::SHADER::PROGRAM::LINKING_FAILED\n", infoLog);
 			glDeleteProgram(shaderProgram);
 
 			return 0;
@@ -159,7 +157,7 @@ namespace Engineering2D
 		return shaderProgram;
 	}
 
-	Graphics::Graphics(const char* title, const Vector2DInt windowSize)
+	Graphics::Graphics(const char* title, Vector2DInt windowSize)
 	{
 		if (!SDL_Init(SDL_INIT_VIDEO)) {
 			throw std::runtime_error(std::string("SDL_Init failed: ") + SDL_GetError());
@@ -177,7 +175,7 @@ namespace Engineering2D
 		SDL_GL_GetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, &profileMask);
 		SDL_GL_GetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, &majorVersion);
 		SDL_GL_GetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, &minorVersion);
-
+		
 		Debug::Log((profileMask == 1 ? "OpenGL Core Profile" : (profileMask == 2 ? "OpenGL Compatibility Profile" : "GLX_CONTEXT_ES2_PROFILE_BIT_EXT")), " | Version ", majorVersion, ".", minorVersion);
 
 		m_window = std::make_unique<WindowImpl>(title, windowSize);
@@ -201,17 +199,16 @@ namespace Engineering2D
 		}
 
 		int vertexAmount = 4;
-		int vertexPositionSize = 3;
-		int vertexColorSize = 3;
+		int vertexPositionSize = 2;
 		int vertexTextureCoordsSize = 2;
 
 		// CPU Buffer
 		float vertices[] = {
-			// positions       // colors         // texture coords
-			0.5f,  0.5f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f,  // top right
-			0.5f, -0.5f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f,  // bottom right
-		   -0.5f, -0.5f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,  // bottom left
-		   -0.5f,  0.5f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f   // top left
+			// positions // texture coords
+			0.5f,  0.5f, 1.0f, 1.0f,  // top right
+			0.5f, -0.5f, 1.0f, 0.0f,  // bottom right
+		   -0.5f, -0.5f, 0.0f, 0.0f,  // bottom left
+		   -0.5f,  0.5f, 0.0f, 1.0f   // top left
 		};
 		unsigned int indices[] = {
 			0, 1, 3,   // first triangle
@@ -254,9 +251,9 @@ namespace Engineering2D
 		glVertexAttribPointer(posAttrib, vertexPositionSize, GL_FLOAT, GL_FALSE,
 			sizeof(vertices) / vertexAmount, 0);
 		
-		GLuint colAttrib = glGetAttribLocation(m_shaderProgram, "color");
-		glEnableVertexAttribArray(colAttrib);
-		glVertexAttribPointer(colAttrib, vertexColorSize, GL_FLOAT, GL_FALSE,
+		GLuint texAttrib = glGetAttribLocation(m_shaderProgram, "texCoord");
+		glEnableVertexAttribArray(texAttrib);
+		glVertexAttribPointer(texAttrib, vertexTextureCoordsSize, GL_FLOAT, GL_FALSE,
 			sizeof(vertices) / vertexAmount, (void*)(vertexPositionSize * sizeof(float)));
 		
 		transLoc = glGetUniformLocation(m_shaderProgram, "transform");
@@ -278,13 +275,13 @@ namespace Engineering2D
 			Debug::Log("Destroyed Context");
 
 		}
-
+		
 		if (m_window)
 		{
 			m_window.reset();
 			Debug::Log("Destroyed Window");
 		}
-
+		
 		Debug::Log("Quit Application");
 		
 		SDL_Quit();
@@ -298,12 +295,20 @@ namespace Engineering2D
 		glClear(GL_COLOR_BUFFER_BIT);
 	}
 	
-	void Graphics::Render(const Vector2D& position) const
+	void Graphics::Render(const Transform& transform, const Texture* texture, const Vector2DInt& sceneSize) const
 	{
-		auto trans = glm::mat4(1.0f);
-		trans = glm::translate(trans, glm::vec3(position.x, position.y, 0));
+		auto vertexTransform = glm::mat4(1.0f);
 		
-		glUniformMatrix4fv(transLoc, 1, GL_FALSE, glm::value_ptr(trans));
+		vertexTransform = glm::ortho(-(sceneSize.x / 2.0f), sceneSize.x / 2.0f,
+		                             -(sceneSize.y / 2.0f), sceneSize.y / 2.0f);
+		vertexTransform = glm::translate(vertexTransform, glm::vec3(transform.position.x, transform.position.y, 0.0f));
+		vertexTransform = glm::rotate(vertexTransform, glm::radians(transform.rotation), glm::vec3(0.0f, 0.0f, 1.0f));
+		vertexTransform = glm::scale(vertexTransform, glm::vec3(transform.scale.x, transform.scale.y, 0));
+		
+		glUniformMatrix4fv(transLoc, 1, GL_FALSE, glm::value_ptr(vertexTransform));
+		
+		GLuint textureLocation = glGetUniformLocation(m_shaderProgram, "m_texture");
+		glUniform1i(textureLocation, 0);
 		
 		glBindVertexArray(m_vao);
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);

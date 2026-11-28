@@ -6,7 +6,8 @@
 #include <SDL3/SDL.h>
 #include <glad/glad.h>
 
-#include "Vector2D.h"
+#include "TextureManager.h"
+#include "Transform.h"
 #include "Vector2DInt.h"
 
 namespace Engineering2D
@@ -31,16 +32,16 @@ namespace Engineering2D
 		
 		unsigned int m_shaderProgram;
 		
-		void GetShaderSource(const std::string path, std::string& sourceCode);
+		void GetShaderSource(const std::string& path, std::string& sourceCode);
 		unsigned int CompileShader(GLenum type, const std::string& shaderSource);
 		unsigned int CreateShaderProgram(const std::string& vertexShaderSource, const std::string& fragmentShaderSource);
 		
 	public:
-		Graphics(const char* title, const Math::Vector2DInt windowSize);
+		Graphics(const char* title, Math::Vector2DInt windowSize);
 		~Graphics();
 		
 		void ClearContext() const;
-		void Render(const Math::Vector2D& position) const;
+		void Render(const Math::Transform& transform, const Texture* texture, const Math::Vector2DInt& sceneSize) const;
 		void SwapWindow() const;
 	};
 }

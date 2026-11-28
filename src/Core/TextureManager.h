@@ -13,8 +13,10 @@ namespace Engineering2D
 	{
 	public:
 		Texture(unsigned int textureIndex);
-
 		~Texture();
+		
+		const unsigned int& GetTextureIndex() const;
+		const Math::Vector2DInt& GetFrameSize() const;
 
 	private:
 		unsigned int m_textureIndex;
@@ -23,7 +25,7 @@ namespace Engineering2D
 		// SDL_FRect spriteCrop;
 		//
 		// Vector2D textureSize;
-		// Vector2DInt frameSize;
+		Math::Vector2DInt m_frameSize;
 		//
 		// const float frame_duration = 0;
 		// float frameTime = 0;
@@ -42,6 +44,6 @@ namespace Engineering2D
 	private:
 		std::unordered_map<std::string, std::shared_ptr<Texture>> m_textures;
 
-		bool GenerateTexture(const char* filePath, unsigned int& texture) const;
+		bool GenerateTexture(const char* filePath, unsigned int& textureIndex) const;
 	};
 }

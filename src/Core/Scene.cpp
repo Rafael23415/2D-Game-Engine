@@ -9,14 +9,14 @@ namespace Engineering2D
 {
     using namespace Math;
 
-    Scene::Scene(const char* name, const Vector2DInt& windowSize, const Vector2DInt& worldSize) : m_worldSize(worldSize)
+    Scene::Scene(const char* name, const Vector2DInt& windowSize, const Vector2DInt& sceneSize) : m_sceneSize(sceneSize)
     {
         if (windowSize.x <= 0 || windowSize.y <= 0)
         {
             throw std::invalid_argument{"The window size must be greater than zero."};
         }
 
-        if (worldSize.x <= 0 || worldSize.y <= 0)
+        if (sceneSize.x <= 0 || sceneSize.y <= 0)
         {
             throw std::invalid_argument{"The world size must be greater than zero."};
         }
@@ -27,7 +27,7 @@ namespace Engineering2D
         m_inputManager = std::make_unique<InputManager>();
         m_textureManager = std::make_unique<TextureManager>();
         
-        Debug::Log("Created scene with size of ", worldSize);
+        Debug::Log("Created scene with size of ", sceneSize);
     }
     
     void Scene::Start()
@@ -68,7 +68,7 @@ namespace Engineering2D
                 {
                     if ((*i)->HasTexture())
                     {
-                        m_graphics->Render((*i)->GetPosition());
+                        m_graphics->Render((*i)->GetTransform(), (*i)->GetTexture(), m_sceneSize);
                     }
                     ++i;
                 }

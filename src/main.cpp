@@ -1,7 +1,8 @@
 #include "Debug.h"
 #include "Scene.h"
-#include "Vector2D.h"
 #include "TestActor.h"
+#include "Transform.h"
+#include "Vector2D.h"
 
 #include <exception>
 
@@ -12,17 +13,19 @@ int main(int argc, char* argv[])
 {
     try
     {
-        Scene scene{ "Test Game", {960, 720}, {1000, 1000} };
+        Scene scene{ "Test Game", {960, 720}, {5, 5} };
         
-        auto& player = scene.CreateActor<TestActor>("Player", Vector2D{-0.5, 0.5});
-        auto& enemy1 = scene.CreateActor<TestActor>("Loner1", Vector2D{0.5, 0.5});
-        auto& enemy2 = scene.CreateActor<TestActor>("Rusher", Vector2D{-0.5, -0.5});
-        auto& enemy3 = scene.CreateActor<TestActor>("Loner2", Vector2D{0.5, -0.5});
+        auto& player = scene.CreateActor<TestActor>("Player", Transform{{1.0f,  0.0f}, 0.0f, Vector2D::one()});
+        // auto& enemy1 = scene.CreateActor<TestActor>("Loner1", Transform{{ 0.5f,  0.5f}, 45.0f,Vector2D::one()});
+        // auto& enemy2 = scene.CreateActor<TestActor>("Rusher", Transform{{-0.5f, -0.5f}, 0.0f, Vector2D::one()});
+        // auto& enemy3 = scene.CreateActor<TestActor>("Loner2", Transform{{ 0.5f, -0.5f}, 90.0f, Vector2D::one()});
+        // auto& enemy4 = scene.CreateActor<TestActor>("Loner2");
         
-        player.SetTexture(scene.CreateTexture({ "assets/Ship1.bmp" }));
-        enemy1.SetTexture(scene.CreateTexture({ "assets/LonerA.bmp" }));
-        enemy2.SetTexture(scene.CreateTexture({ "assets/LonerB.bmp" }));
-        enemy3.SetTexture(scene.CreateTexture({ "assets/LonerA.bmp" }));
+        player.SetTexture(scene.CreateTexture({ "assets/bbLogo.bmp" }));
+        // enemy1.SetTexture(scene.CreateTexture({ "assets/LonerA.bmp" }));
+        // enemy2.SetTexture(scene.CreateTexture({ "assets/LonerB.bmp" }));
+        // enemy3.SetTexture(scene.CreateTexture({ "assets/LonerA.bmp" }));
+        // enemy4.SetTexture(scene.CreateTexture({ "assets/LonerA.bmp" }));
         
         scene.Start();
     }

@@ -2,7 +2,11 @@
 
 using namespace Math;
 
-TestActor::TestActor(std::string name, Vector2D position) : Actor(name, position, Vector2D::one())
+TestActor::TestActor(std::string name, Transform transform) : Actor(name, transform)
+{
+}
+
+TestActor::TestActor(std::string name, Vector2D position, float rotation, Vector2D scale) : Actor(name, position, rotation, scale)
 {
 }
 

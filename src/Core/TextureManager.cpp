@@ -7,6 +7,8 @@
 
 namespace Engineering2D
 {
+	using namespace Math;
+	
 	Texture::Texture(unsigned int textureIndex) : m_textureIndex(textureIndex)
 	{
 		Debug::Log("Created texture");
@@ -16,6 +18,16 @@ namespace Engineering2D
 	{
 		glDeleteTextures(1, &m_textureIndex);
 		Debug::Log("Destroyed texture");
+	}
+
+	const unsigned int& Texture::GetTextureIndex() const
+	{
+		return m_textureIndex;
+	}
+
+	const Vector2DInt& Texture::GetFrameSize() const
+	{
+		return m_frameSize;
 	}
 
 	//===========================================================================
@@ -39,13 +51,13 @@ namespace Engineering2D
 
 			return p_texture;
 		}
-		else
-		{
-			return 0;
-		}
+		
+		Debug::LogError("Failed getting texture!");
+		
+		return nullptr;
 	}
 
-	bool TextureManager::GenerateTexture(const char* filePath, unsigned int& texture) const
+	bool TextureManager::GenerateTexture(const char* filePath, unsigned int& textureIndex) const
 	{
 		GLuint t;
 		glGenTextures(1, &t);
@@ -77,7 +89,7 @@ namespace Engineering2D
 
 		stbi_image_free(data);
 
-		texture = t;
+		textureIndex = t;
 
 		return true;
 	}

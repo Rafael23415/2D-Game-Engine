@@ -24,6 +24,7 @@ add_executable(${PROJECT_NAME}
         src/Core/Actor.h src/Core/Actor.cpp
         src/Math/Vector2D.h src/Math/Vector2D.cpp
         src/Math/Vector2DInt.h src/Math/Vector2DInt.cpp
+        src/Math/Transform.h
         src/Debug/Debug.h
         src/External/stb_image.cpp
 )
