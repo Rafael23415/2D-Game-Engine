@@ -3,8 +3,12 @@
   "version": "1.0.0",
   "dependencies": [
     "sdl3",
-    "glad",
-    "glm"
+    "glm",
+    "box2d",
+    {
+      "name": "glad",
+      "features": [ "gl-api-33" ]
+    }
   ],
   "builtin-baseline": "d4c0a46cb8f63e5c9fa007d13baf1cb3e43bf7e3"
 }

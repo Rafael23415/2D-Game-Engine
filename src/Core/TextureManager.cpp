@@ -9,20 +9,20 @@ namespace Engineering2D
 {
 	using namespace Math;
 	
-	Texture::Texture(unsigned int textureIndex) : m_textureIndex(textureIndex)
+	Texture::Texture(unsigned int textureIndex) : m_textureID(textureIndex)
 	{
 		Debug::Log("Created texture");
 	}
 
 	Texture::~Texture()
 	{
-		glDeleteTextures(1, &m_textureIndex);
+		glDeleteTextures(1, &m_textureID);
 		Debug::Log("Destroyed texture");
 	}
 
-	const unsigned int& Texture::GetTextureIndex() const
+	const unsigned int& Texture::GetTextureID() const
 	{
-		return m_textureIndex;
+		return m_textureID;
 	}
 
 	const Vector2DInt& Texture::GetFrameSize() const
@@ -57,12 +57,11 @@ namespace Engineering2D
 		return nullptr;
 	}
 
-	bool TextureManager::GenerateTexture(const char* filePath, unsigned int& textureIndex) const
+	bool TextureManager::GenerateTexture(const char* filePath, unsigned int& textureID) const
 	{
-		GLuint t;
-		glGenTextures(1, &t);
-		glActiveTexture(GL_TEXTURE0 + static_cast<int>(m_textures.size()));
-		glBindTexture(GL_TEXTURE_2D, t);
+		GLuint textID;
+		glGenTextures(1, &textID);
+		glBindTexture(GL_TEXTURE_2D, textID);
 		
 		// Set texture parameters
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -83,14 +82,14 @@ namespace Engineering2D
 		}
 		else {
 			Debug::LogWarning("Failed to load texture '", filePath, "' ", stbi_failure_reason());
-			glDeleteTextures(1, &t);
+			glDeleteTextures(1, &textID);
 			return false;
 		}
 		
 		stbi_image_free(data);
 		glBindTexture(GL_TEXTURE_2D, 0);
 		
-		textureIndex = t;
+		textureID = textID;
 
 		return true;
 	}

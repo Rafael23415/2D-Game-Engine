@@ -8,7 +8,11 @@ uniform sampler2D m_texture;
 
 void main()
 {
-    fragColor = texture(m_texture, TexCoord);
-	
-	if(fragColor.rgb == vec3(1, 0, 1)) { discard; }
+    vec4 texColor = texture(m_texture, TexCoord);
+
+    if(texColor.rgb == vec3(1, 0, 1))
+        discard;
+
+    fragColor = texColor;
+
 }

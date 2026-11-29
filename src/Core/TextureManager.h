@@ -15,11 +15,11 @@ namespace Engineering2D
 		Texture(unsigned int textureIndex);
 		~Texture();
 		
-		const unsigned int& GetTextureIndex() const;
+		const unsigned int& GetTextureID() const;
 		const Math::Vector2DInt& GetFrameSize() const;
 
 	private:
-		unsigned int m_textureIndex;
+		unsigned int m_textureID;
 
 		// SDL_FRect spritePositionScale;
 		// SDL_FRect spriteCrop;
@@ -44,6 +44,6 @@ namespace Engineering2D
 	private:
 		std::unordered_map<std::string, std::shared_ptr<Texture>> m_textures;
 
-		bool GenerateTexture(const char* filePath, unsigned int& textureIndex) const;
+		bool GenerateTexture(const char* filePath, unsigned int& textureID) const;
 	};
 }

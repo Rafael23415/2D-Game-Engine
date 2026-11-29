@@ -12,6 +12,7 @@ find_package(OpenGL REQUIRED)
 find_package(SDL3 3.4 CONFIG REQUIRED)
 find_package(glad CONFIG REQUIRED)
 find_package(glm CONFIG REQUIRED)
+find_package(box2d CONFIG REQUIRED)
 
 # --- Application ----------------------------------------------------------
 add_executable(${PROJECT_NAME}
@@ -27,33 +28,37 @@ add_executable(${PROJECT_NAME}
         src/Math/Transform.h
         src/Debug/Debug.h
         src/External/stb_image.cpp
+        src/Shaders/Vertex.shader src/Shaders/Fragment.shader 
 )
-target_include_directories(${PROJECT_NAME} PRIVATE src/Core src/Math src/Debug src/External)
 
-target_link_libraries(${PROJECT_NAME} PRIVATE SDL3::SDL3 glad::glad glm::glm OpenGL::GL)
- 
+target_include_directories(${PROJECT_NAME} PRIVATE src/Core src/Math src/Debug src/External src/Shaders)
+
+target_link_libraries(${PROJECT_NAME} PRIVATE SDL3::SDL3 glad::glad glm::glm box2d::box2d OpenGL::GL)
+
+
 if (MSVC)
-  target_compile_options(${PROJECT_NAME} PRIVATE /W4)
+   target_compile_options(${PROJECT_NAME} PRIVATE /W4)
 else()
-  target_compile_options(${PROJECT_NAME} PRIVATE -Wall -Wextra -Wpedantic)
+   target_compile_options(${PROJECT_NAME} PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+  
+# --- Assets ---------------------------------------------------------------
+
+if (EXISTS ${CMAKE_SOURCE_DIR}/assets)
+    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_directory
+            ${CMAKE_SOURCE_DIR}/assets
+            $<TARGET_FILE_DIR:${PROJECT_NAME}>/assets)
 endif()
 
 # --- Shaders --------------------------------------------------------------
-if (EXISTS ${CMAKE_SOURCE_DIR}/src/Shaders)
-  add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-            ${CMAKE_SOURCE_DIR}/src/Shaders
-	    $<TARGET_FILE_DIR:${PROJECT_NAME}>/src/Shaders)
-endif()
 
-# --- Assets ---------------------------------------------------------------
-# Copy the assets next to the executable after every build.
-# (If you create the assets folder later, run "cmake --preset default" again.)
-if (EXISTS ${CMAKE_SOURCE_DIR}/assets)
-  add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-            ${CMAKE_SOURCE_DIR}/assets
-	    $<TARGET_FILE_DIR:${PROJECT_NAME}>/assets)
+if (EXISTS ${CMAKE_SOURCE_DIR}/src/Shaders)
+    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_directory
+            ${CMAKE_SOURCE_DIR}/src/Shaders
+            $<TARGET_FILE_DIR:${PROJECT_NAME}>/src/Shaders)
 endif()
 
 # --- IDE settings ---------------------------------------------------------

@@ -179,7 +179,7 @@ namespace Engineering2D
 		Debug::Log((profileMask == 1 ? "OpenGL Core Profile" : (profileMask == 2 ? "OpenGL Compatibility Profile" : "GLX_CONTEXT_ES2_PROFILE_BIT_EXT")), " | Version ", majorVersion, ".", minorVersion);
 
 		m_window = std::make_unique<WindowImpl>(title, windowSize);
-		if (!m_window.get()) {
+		if (!m_window) {
 			SDL_Quit();
 			throw std::runtime_error(std::string("Failed to create SDL Window: ") + SDL_GetError());
 		}
@@ -236,7 +236,7 @@ namespace Engineering2D
 
 		GetShaderSource("src/Shaders/Vertex.shader", vertexShaderSource);
 		GetShaderSource("src/Shaders/Fragment.shader", fragmentShaderSource);
-
+		
 		m_shaderProgram = CreateShaderProgram(vertexShaderSource, fragmentShaderSource);
 
 		if (!m_shaderProgram)
@@ -246,14 +246,12 @@ namespace Engineering2D
 		
 		glUseProgram(m_shaderProgram);
 		
-		GLuint posAttrib = glGetAttribLocation(m_shaderProgram, "position");
-		glEnableVertexAttribArray(posAttrib);
-		glVertexAttribPointer(posAttrib, vertexPositionSize, GL_FLOAT, GL_FALSE,
+		glEnableVertexAttribArray(0);
+		glVertexAttribPointer(0, vertexPositionSize, GL_FLOAT, GL_FALSE,
 			sizeof(vertices) / vertexAmount, 0);
 		
-		GLuint texAttrib = glGetAttribLocation(m_shaderProgram, "texCoord");
-		glEnableVertexAttribArray(texAttrib);
-		glVertexAttribPointer(texAttrib, vertexTextureCoordsSize, GL_FLOAT, GL_FALSE,
+		glEnableVertexAttribArray(1);
+		glVertexAttribPointer(1, vertexTextureCoordsSize, GL_FLOAT, GL_FALSE,
 			sizeof(vertices) / vertexAmount, (void*)(vertexPositionSize * sizeof(float)));
 		
 		transLoc = glGetUniformLocation(m_shaderProgram, "transform");
@@ -285,8 +283,6 @@ namespace Engineering2D
 		Debug::Log("Quit Application");
 		
 		SDL_Quit();
-
-		// 1 m = 32 pixels
 	}
 
 	void Graphics::ClearContext() const
@@ -302,15 +298,16 @@ namespace Engineering2D
 		
 		auto vertexTransform = glm::mat4(1.0f);
 		
+		// 1 m = 32 pixels
 		vertexTransform = glm::ortho(-(windowSize.x / 2.0f), windowSize.x / 2.0f, -(windowSize.y / 2.0f), windowSize.y / 2.0f);
 		vertexTransform = glm::translate(vertexTransform, glm::vec3(transform.position.x, transform.position.y, 1.0f));
 		vertexTransform = glm::rotate(vertexTransform, glm::radians(transform.rotation), glm::vec3(0.0f, 0.0f, 1.0f));
-		vertexTransform = glm::scale(vertexTransform, glm::vec3(transform.scale.x * 64, transform.scale.y * 64, 0));
+		vertexTransform = glm::scale(vertexTransform, glm::vec3(transform.scale.x * 128, transform.scale.y * 128, 1.0f));
 		
 		glUniformMatrix4fv(transLoc, 1, GL_FALSE, glm::value_ptr(vertexTransform));
 		
-		glUniform1i(texLoc, texture->GetTextureIndex());
-		glBindTexture(GL_TEXTURE_2D, texture->GetTextureIndex());
+		glActiveTexture(GL_TEXTURE0);
+		glBindTexture(GL_TEXTURE_2D, texture->GetTextureID());
 		
 		glBindVertexArray(m_vao);
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);
