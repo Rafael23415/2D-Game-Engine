@@ -19,7 +19,7 @@ namespace Engineering2D
     class Scene
     {
     public:
-        Scene(const char* name, const Math::Vector2DInt& windowSize, const Math::Vector2DInt& sceneSize);
+        Scene(const char* name, const Math::Vector2DInt& windowSize);
         ~Scene() = default;
         
         void Start();
@@ -42,8 +42,6 @@ namespace Engineering2D
         bool IsRunning() const;
         
     private:
-        const Math::Vector2DInt m_sceneSize;
-        
         std::unique_ptr<Graphics> m_graphics;
         std::unique_ptr<InputManager> m_inputManager;
         std::unique_ptr<TextureManager> m_textureManager;

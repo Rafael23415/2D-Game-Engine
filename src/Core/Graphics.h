@@ -29,6 +29,7 @@ namespace Engineering2D
 		unsigned int m_ebo;
 		
 		unsigned int transLoc;
+		unsigned int textureLoc;
 		
 		unsigned int m_shaderProgram;
 		
@@ -41,7 +42,7 @@ namespace Engineering2D
 		~Graphics();
 		
 		void ClearContext() const;
-		void Render(const Math::Transform& transform, const Texture* texture, const Math::Vector2DInt& sceneSize) const;
+		void Render(const Math::Transform& transform, const Texture* texture) const;
 		void SwapWindow() const;
 	};
 }

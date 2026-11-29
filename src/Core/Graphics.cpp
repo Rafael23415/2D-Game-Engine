@@ -257,6 +257,7 @@ namespace Engineering2D
 			sizeof(vertices) / vertexAmount, (void*)(vertexPositionSize * sizeof(float)));
 		
 		transLoc = glGetUniformLocation(m_shaderProgram, "transform");
+		textureLoc = glGetUniformLocation(m_shaderProgram, "m_texture");
 		
 		// Unbind VAO
 		glBindVertexArray(0);
@@ -273,7 +274,6 @@ namespace Engineering2D
 		{
 			m_context.reset();
 			Debug::Log("Destroyed Context");
-
 		}
 		
 		if (m_window)
@@ -295,20 +295,21 @@ namespace Engineering2D
 		glClear(GL_COLOR_BUFFER_BIT);
 	}
 	
-	void Graphics::Render(const Transform& transform, const Texture* texture, const Vector2DInt& sceneSize) const
+	void Graphics::Render(const Transform& transform, const Texture* texture) const
 	{
+		Vector2DInt windowSize;
+		SDL_GetWindowSize(SDL_GL_GetCurrentWindow(), &windowSize.x, &windowSize.y);
+		
 		auto vertexTransform = glm::mat4(1.0f);
 		
-		vertexTransform = glm::ortho(-(sceneSize.x / 2.0f), sceneSize.x / 2.0f,
-		                             -(sceneSize.y / 2.0f), sceneSize.y / 2.0f);
-		vertexTransform = glm::translate(vertexTransform, glm::vec3(transform.position.x, transform.position.y, 0.0f));
+		vertexTransform = glm::ortho(-(windowSize.x / 2.0f), windowSize.x / 2.0f, -(windowSize.y / 2.0f), windowSize.y / 2.0f);
+		vertexTransform = glm::translate(vertexTransform, glm::vec3(transform.position.x, transform.position.y, 1.0f));
 		vertexTransform = glm::rotate(vertexTransform, glm::radians(transform.rotation), glm::vec3(0.0f, 0.0f, 1.0f));
-		vertexTransform = glm::scale(vertexTransform, glm::vec3(transform.scale.x, transform.scale.y, 0));
+		vertexTransform = glm::scale(vertexTransform, glm::vec3(transform.scale.x * 64, transform.scale.y * 64, 0));
 		
 		glUniformMatrix4fv(transLoc, 1, GL_FALSE, glm::value_ptr(vertexTransform));
 		
-		GLuint textureLocation = glGetUniformLocation(m_shaderProgram, "m_texture");
-		glUniform1i(textureLocation, 0);
+		glUniform1i(textureLoc, texture->GetTextureIndex());
 		
 		glBindVertexArray(m_vao);
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);
