@@ -15,17 +15,17 @@ int main(int argc, char* argv[])
     {
         Scene scene{ "Test Game", {960, 720}};
         
-        auto& player = scene.CreateActor<TestActor>("Player", Transform{{0.0f,  0.0f}, 0.0f, Vector2D::one()});
-        // auto& enemy1 = scene.CreateActor<TestActor>("Loner1", Transform{{ 0.5f,  0.5f}, 45.0f,Vector2D::one()});
-        // auto& enemy2 = scene.CreateActor<TestActor>("Rusher", Transform{{-0.5f, -0.5f}, 0.0f, Vector2D::one()});
-        // auto& enemy3 = scene.CreateActor<TestActor>("Loner2", Transform{{ 0.5f, -0.5f}, 90.0f, Vector2D::one()});
-        // auto& enemy4 = scene.CreateActor<TestActor>("Loner2");
+        auto& player = scene.CreateActor<TestActor>("Player", Transform{{-250.0f,  0.0f}, 0.0f, Vector2D::one()});
+        auto& enemy1 = scene.CreateActor<TestActor>("Loner1", Transform{{ 100.0f,  100.0f}, 45.0f,Vector2D::one()});
+        auto& enemy2 = scene.CreateActor<TestActor>("Rusher", Transform{{0.0f, 250.0f}, 0.0f, Vector2D::one()});
+        auto& enemy3 = scene.CreateActor<TestActor>("Loner2", Transform{{ -300.0f, -200.0f}, 90.0f, Vector2D::one()});
+        auto& enemy4 = scene.CreateActor<TestActor>("Loner2");
         
-        player.SetTexture(scene.CreateTexture({ "assets/bblogo.bmp" }));
-        // enemy1.SetTexture(scene.CreateTexture({ "assets/LonerA.bmp" }));
-        // enemy2.SetTexture(scene.CreateTexture({ "assets/LonerB.bmp" }));
-        // enemy3.SetTexture(scene.CreateTexture({ "assets/LonerA.bmp" }));
-        // enemy4.SetTexture(scene.CreateTexture({ "assets/LonerA.bmp" }));
+        player.SetTexture(scene.CreateTexture("assets/Ship1.bmp"));
+        enemy1.SetTexture(scene.CreateTexture("assets/LonerA.bmp"));
+        enemy2.SetTexture(scene.CreateTexture("assets/rusher.bmp"));
+        enemy3.SetTexture(scene.CreateTexture("assets/LonerA.bmp"));
+        enemy4.SetTexture(scene.CreateTexture("assets/LonerA.bmp"));
         
         scene.Start();
     }

@@ -2,11 +2,13 @@
 
 in vec2 TexCoord;
 
-out vec4 outTexture;
+out vec4 fragColor;
 
 uniform sampler2D m_texture; 
 
 void main()
 {
-    outTexture = texture(m_texture, TexCoord);
+    fragColor = texture(m_texture, TexCoord);
+	
+	if(fragColor.rgb == vec3(1, 0, 1)) { discard; }
 }

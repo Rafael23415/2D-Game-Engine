@@ -257,7 +257,7 @@ namespace Engineering2D
 			sizeof(vertices) / vertexAmount, (void*)(vertexPositionSize * sizeof(float)));
 		
 		transLoc = glGetUniformLocation(m_shaderProgram, "transform");
-		textureLoc = glGetUniformLocation(m_shaderProgram, "m_texture");
+		texLoc = glGetUniformLocation(m_shaderProgram, "m_texture");
 		
 		// Unbind VAO
 		glBindVertexArray(0);
@@ -309,7 +309,8 @@ namespace Engineering2D
 		
 		glUniformMatrix4fv(transLoc, 1, GL_FALSE, glm::value_ptr(vertexTransform));
 		
-		glUniform1i(textureLoc, texture->GetTextureIndex());
+		glUniform1i(texLoc, texture->GetTextureIndex());
+		glBindTexture(GL_TEXTURE_2D, texture->GetTextureIndex());
 		
 		glBindVertexArray(m_vao);
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);

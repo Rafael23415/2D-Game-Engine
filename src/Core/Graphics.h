@@ -29,7 +29,7 @@ namespace Engineering2D
 		unsigned int m_ebo;
 		
 		unsigned int transLoc;
-		unsigned int textureLoc;
+		unsigned int texLoc;
 		
 		unsigned int m_shaderProgram;
 		
