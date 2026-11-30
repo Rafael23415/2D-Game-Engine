@@ -1,0 +1,10 @@
+gamedev.net
+geeksforgeeks.org
+cplusplus.com
+w3schools.com/cpp/
+cppreference.com
+stackoverflow.con
+reddit.com
+
+youtube.com/@TheCherno
+https://learnopengl.com/Getting-started/Textures

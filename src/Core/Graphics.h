@@ -30,6 +30,7 @@ namespace Engineering2D
 		
 		unsigned int transLoc;
 		unsigned int texLoc;
+		unsigned int tillingLoc;
 		
 		unsigned int m_shaderProgram;
 		

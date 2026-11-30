@@ -43,7 +43,6 @@ else()
 endif()
 
 option(ENGINE_ENABLE_ASAN "Build with AddressSanitizer" OFF)
-
 if (ENGINE_ENABLE_ASAN)
     if (MSVC)
         # /RTC (on by default in Debug) is incompatible with /fsanitize=address.

@@ -8,10 +8,10 @@
 namespace Engineering2D
 {
 	using namespace Math;
-	
-	Texture::Texture(unsigned int textureIndex) : m_textureID(textureIndex)
+
+	Texture::Texture(unsigned int textureIndex, Math::Vector2DInt tilling) : m_textureID(textureIndex), m_tilling(tilling)
 	{
-		Debug::Log("Created texture");
+		Debug::Log("Created texture of ", tilling);
 	}
 
 	Texture::~Texture()
@@ -30,9 +30,14 @@ namespace Engineering2D
 		return m_frameSize;
 	}
 
+	const Math::Vector2DInt& Texture::GetTilling() const
+	{
+		return m_tilling;
+	}
+
 	//===========================================================================
 
-	std::shared_ptr<Texture> TextureManager::GetTexture(const char* filePath)
+	std::shared_ptr<Texture> TextureManager::GetTexture(const char* filePath, Vector2DInt tilling)
 	{
 		if (const auto it = m_textures.find(filePath); it != m_textures.end())
 		{
@@ -44,7 +49,7 @@ namespace Engineering2D
 
 		if (GenerateTexture(filePath, texture))
 		{
-			auto p_texture = std::make_shared<Texture>(texture);
+			auto p_texture = std::make_shared<Texture>(texture, tilling);
 			m_textures[filePath] = p_texture;
 
 			Debug::Log("Created: ", filePath);
@@ -66,7 +71,7 @@ namespace Engineering2D
 		// Set texture parameters
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST_MIPMAP_NEAREST);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 
 		stbi_set_flip_vertically_on_load(true);

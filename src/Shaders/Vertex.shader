@@ -6,9 +6,10 @@ layout(location = 1) in vec2 texCoord;
 out vec2 TexCoord;
 
 uniform mat4 transform;
+uniform vec2 tilling;
 
 void main()
 {
-    TexCoord = texCoord;
+    TexCoord = texCoord / tilling;
     gl_Position = transform * vec4(position, 1.0);
 }

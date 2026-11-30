@@ -79,9 +79,9 @@ namespace Engineering2D
         m_isRunning = false;
     }
 
-    std::shared_ptr<Texture> Scene::CreateTexture(const char* filePath)
+    std::shared_ptr<Texture> Scene::CreateTexture(const char* filePath, Vector2DInt tilling)
     {
-        return m_textureManager.get()->GetTexture(filePath);
+        return m_textureManager.get()->GetTexture(filePath, tilling);
     }
 
     bool Scene::IsRunning() const

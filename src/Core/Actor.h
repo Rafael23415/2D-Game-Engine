@@ -45,5 +45,6 @@ namespace Engineering2D
         std::weak_ptr<Texture> m_texture;
         bool m_active = true;
         bool m_waitingDestroy = false;
+
     };
 }

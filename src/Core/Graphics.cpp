@@ -256,6 +256,7 @@ namespace Engineering2D
 		
 		transLoc = glGetUniformLocation(m_shaderProgram, "transform");
 		texLoc = glGetUniformLocation(m_shaderProgram, "m_texture");
+		tillingLoc = glGetUniformLocation(m_shaderProgram, "tilling");
 		
 		// Unbind VAO
 		glBindVertexArray(0);
@@ -302,10 +303,11 @@ namespace Engineering2D
 		vertexTransform = glm::ortho(-(windowSize.x / 2.0f), windowSize.x / 2.0f, -(windowSize.y / 2.0f), windowSize.y / 2.0f);
 		vertexTransform = glm::translate(vertexTransform, glm::vec3(transform.position.x, transform.position.y, 1.0f));
 		vertexTransform = glm::rotate(vertexTransform, glm::radians(transform.rotation), glm::vec3(0.0f, 0.0f, 1.0f));
-		vertexTransform = glm::scale(vertexTransform, glm::vec3(transform.scale.x * 128, transform.scale.y * 128, 1.0f));
+		vertexTransform = glm::scale(vertexTransform, glm::vec3(transform.scale.x * 512, transform.scale.y * 512, 1.0f));
 		
 		glUniformMatrix4fv(transLoc, 1, GL_FALSE, glm::value_ptr(vertexTransform));
-		
+		glUniform2f(tillingLoc, texture->GetTilling().x, texture->GetTilling().y);
+
 		glActiveTexture(GL_TEXTURE0);
 		glBindTexture(GL_TEXTURE_2D, texture->GetTextureID());
 		
