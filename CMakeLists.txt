@@ -50,6 +50,8 @@ if (EXISTS ${CMAKE_SOURCE_DIR}/assets)
             COMMAND ${CMAKE_COMMAND} -E copy_directory
             ${CMAKE_SOURCE_DIR}/assets
             $<TARGET_FILE_DIR:${PROJECT_NAME}>/assets)
+else()
+    message(FATAL_ERROR "No assets folder, assets will not be copied")
 endif()
 
 # --- Shaders --------------------------------------------------------------
@@ -59,6 +61,8 @@ if (EXISTS ${CMAKE_SOURCE_DIR}/src/Shaders)
             COMMAND ${CMAKE_COMMAND} -E copy_directory
             ${CMAKE_SOURCE_DIR}/src/Shaders
             $<TARGET_FILE_DIR:${PROJECT_NAME}>/src/Shaders)
+else()
+    message(FATAL_ERROR "No src/Shaders folder, shaders will not be copied")
 endif()
 
 # --- IDE settings ---------------------------------------------------------
