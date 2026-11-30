@@ -42,6 +42,20 @@ else()
    target_compile_options(${PROJECT_NAME} PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
+option(ENGINE_ENABLE_ASAN "Build with AddressSanitizer" OFF)
+
+if (ENGINE_ENABLE_ASAN)
+    if (MSVC)
+        # /RTC (on by default in Debug) is incompatible with /fsanitize=address.
+        string(REGEX REPLACE "/RTC[^ ]*" "" CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG}")
+        add_compile_options(/fsanitize=address /Zi)
+        add_link_options(/INCREMENTAL:NO)
+    else()
+        add_compile_options(-fsanitize=address -fno-omit-frame-pointer)
+        add_link_options(-fsanitize=address)
+    endif()
+endif()
+
   
 # --- Assets ---------------------------------------------------------------
 

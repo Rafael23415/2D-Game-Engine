@@ -18,7 +18,7 @@ int main(int argc, char* argv[])
         auto& player = scene.CreateActor<TestActor>("Player", Transform{{-250.0f,  0.0f}, 0.0f, Vector2D::one()});
         auto& enemy1 = scene.CreateActor<TestActor>("Loner1", Transform{{ 100.0f,  100.0f}, 45.0f,Vector2D::one()});
         auto& enemy2 = scene.CreateActor<TestActor>("Rusher", Transform{{0.0f, 250.0f}, 0.0f, Vector2D::one()});
-        auto& enemy3 = scene.CreateActor<TestActor>("Loner2", Transform{{ -300.0f, -200.0f}, 90.0f, Vector2D::one()});
+        auto& enemy3 = scene.CreateActor<TestActor>("Loner2", Vector2D{ -300.0f, -200.0f }, 90.0f, Vector2D::one());
         auto& enemy4 = scene.CreateActor<TestActor>("Loner2");
         
         player.SetTexture(scene.CreateTexture("assets/Ship1.bmp"));
