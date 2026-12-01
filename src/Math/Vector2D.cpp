@@ -1,5 +1,6 @@
 #include "Vector2D.h"
 
+#include <ostream>
 #include <cmath>
 
 namespace Engineering2D::Math
@@ -95,6 +96,11 @@ namespace Engineering2D::Math
     bool operator!=(const Vector2D& a, const Vector2D& b)
     {
         return !(a==b);
+    }
+
+    std::ostream& operator<<(std::ostream& os, const Vector2D& v)
+    {
+        return os << "(" << v.x << ", " << v.y << ")";
     }
 
     float length(const Vector2D& v)

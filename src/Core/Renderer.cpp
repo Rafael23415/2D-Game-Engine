@@ -305,13 +305,12 @@ namespace Engineering2D
 		SDL_GetWindowSize(SDL_GL_GetCurrentWindow(), &windowSize.x, &windowSize.y);
 		
 		auto vertexTransform = glm::mat4(1.0f);
-		
 		// 1 m = 32 pixels
 		vertexTransform = glm::ortho(-(windowSize.x / 2.0f), windowSize.x / 2.0f, -(windowSize.y / 2.0f), windowSize.y / 2.0f);
 		vertexTransform = glm::translate(vertexTransform, glm::vec3(transform.position.x, transform.position.y, 1.0f));
 		vertexTransform = glm::rotate(vertexTransform, glm::radians(transform.rotation), glm::vec3(0.0f, 0.0f, 1.0f));
 		vertexTransform = glm::scale(vertexTransform, glm::vec3(transform.scale.x * texture->GetFrameSize().x, transform.scale.y * texture->GetFrameSize().y, 1.0f));
-		
+		fmodf
 		glUniformMatrix4fv(transLoc, 1, GL_FALSE, glm::value_ptr(vertexTransform));
 		glUniform2f(tillingLoc, texture->GetTiling().x, texture->GetTiling().y);
 		

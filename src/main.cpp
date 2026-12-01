@@ -1,8 +1,10 @@
 #include "Debug.h"
 #include "Scene.h"
-#include "TestActor.h"
 #include "Transform.h"
 #include "Vector2D.h"
+
+#include "TestActor.h"
+#include "Background.h"
 
 #include <exception>
 
@@ -14,6 +16,9 @@ int main(int argc, char* argv[])
     try
     {
         Scene scene{ "Test Game", {960, 720}};
+        
+        scene.CreateActorWithTexture<Background>("assets/galaxy2.bmp", { 1, 1 },
+                                                   "Background", Transform{ .scale = Vector2D::one() * 2 });
         
         scene.CreateActorWithTexture<TestActor>("assets/Ship1.bmp",  { 7, 1 },
                                                    "Player", Transform{{-300.0f,  100.0f}, 0.0f, Vector2D::one()});
@@ -29,6 +34,9 @@ int main(int argc, char* argv[])
         
         scene.CreateActorWithTexture<TestActor>("assets/LonerA.bmp", { 4, 4 },
                                                    "Loner2");
+        
+        scene.CreateActorWithTexture<TestActor>("assets/Clone.bmp", { 4, 5 },
+                                                   "Clone");
         
         scene.Start();
     }

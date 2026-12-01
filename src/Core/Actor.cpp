@@ -45,7 +45,7 @@ namespace Engineering2D
         
         return *this;
     }
-
+    
     const Transform& Actor::GetTransform() const
     {
         return m_transform;
@@ -56,9 +56,9 @@ namespace Engineering2D
         return m_texture.lock().get();
     }
 
-    const int& Actor::GetSpriteSheetFrame() const
+    const Animator* Actor::GetAnimator() const
     {
-        return m_currentSpriteSheetFrame;
+        return m_animator.get();
     }
 
     void Actor::SetPosition(const Vector2D& position)
@@ -75,12 +75,28 @@ namespace Engineering2D
     {
         m_transform.scale = scale;
     }
-    
+
     void Actor::SetTexture(const std::shared_ptr<Texture>& texture)
     {
         m_texture = texture;
     }
-    
+
+    void Actor::Start()
+    {
+        if (m_hasAnimator)
+        {
+            m_animator = std::make_unique<Animator>(m_texture);
+        }
+    }
+
+    void Actor::Update(double deltaTime)
+    {
+        if (m_hasAnimator)
+        {
+            m_animator->Update(deltaTime);
+        }
+    }
+
     void Actor::Destroy()
     {
         m_waitingDestroy = true;
@@ -90,7 +106,12 @@ namespace Engineering2D
     {
         m_active = active;
     }
-    
+
+    bool Actor::HasAnimator() const
+    {
+        return m_hasAnimator;
+    }
+
     bool Actor::HasTexture() const
     {
         return m_texture.lock() != nullptr;
@@ -104,5 +125,29 @@ namespace Engineering2D
     bool Actor::IsWaitingDestroy() const
     {
         return m_waitingDestroy;
+    }
+
+    void Actor::CreateAnimation(const std::string& name, const std::vector<int>& animation, float speed) const
+    {
+        if (m_hasAnimator)
+        {
+            m_animator->CreateAnimation(name, animation, speed);
+        }
+        else
+        {
+            Debug::LogWarning("Trying to create animation in actor with no animator. Before Actor::Start(), try setting m_hasAnimator = true");
+        }
+    }
+
+    void Actor::PlayAnimation(const std::string& name) const
+    {
+        if (m_hasAnimator)
+        {
+            m_animator->PlayAnimation(name);
+        }
+        else
+        {
+            Debug::LogWarning("Trying to play animation in actor with no animator. Before Actor::Start(), try setting m_hasAnimator = true");
+        }
     }
 }

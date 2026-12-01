@@ -12,8 +12,20 @@ TestActor::TestActor(std::string name, Vector2D position, float rotation, Vector
 {
 }
 
+void TestActor::Start()
+{
+	m_hasAnimator = true;
+	
+	Actor::Start();
+	
+	CreateAnimation("idle", { 0 });
+	CreateAnimation("attack", { 0, 2, 4 }, 1.0f);
+	PlayAnimation("attack");
+}
+
 void TestActor::Update(double deltaTime)
 {
+	Actor::Update(deltaTime);
 }
 
 void TestActor::FixedUpdate(double deltaTime)

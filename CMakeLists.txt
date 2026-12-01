@@ -18,14 +18,16 @@ find_package(box2d CONFIG REQUIRED)
 add_executable(${PROJECT_NAME}
         src/main.cpp
         src/TestActor.h src/TestActor.cpp
+        src/Background.h src/Background.cpp
         src/Core/Scene.h src/Core/Scene.cpp
         src/Core/Renderer.h src/Core/Renderer.cpp
         src/Core/InputManager.h src/Core/InputManager.cpp
         src/Core/TextureManager.h src/Core/TextureManager.cpp 
         src/Core/Actor.h src/Core/Actor.cpp
+        src/Core/Animator.h src/Core/Animator.cpp
         src/Math/Vector2D.h src/Math/Vector2D.cpp
         src/Math/Vector2DInt.h src/Math/Vector2DInt.cpp
-        src/Math/Transform.h
+        src/Math/Transform.h src/Math/Transform.cpp
         src/Debug/Debug.h
         src/External/stb_image.cpp
         src/Shaders/Vertex.shader src/Shaders/Fragment.shader 

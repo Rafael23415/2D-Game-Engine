@@ -1,5 +1,7 @@
 #pragma once
 
+#include <iosfwd>
+
 namespace Engineering2D::Math
 {
     /**
@@ -59,4 +61,6 @@ namespace Engineering2D::Math
     bool operator==(const Vector2D& a, const Vector2D& b);
     
     bool operator!=(const Vector2D& a, const Vector2D& b);
+    
+    std::ostream& operator<<(std::ostream& os, const Vector2D& v);
 }

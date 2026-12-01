@@ -22,11 +22,16 @@ namespace Engineering2D
         m_inputManager = std::make_unique<InputManager>();
         m_textureManager = std::make_unique<TextureManager>();
         
-        Debug::Log("Created the scene");
+        Debug::Log("Created scene");
     }
     
     void Scene::Start()
     {
+        for (auto i = m_actors.begin(); i != m_actors.end(); ++i)
+        {
+            (*i)->Start();
+        }
+        
         Update();
     }
 
@@ -52,30 +57,28 @@ namespace Engineering2D
             
             m_renderer->ClearContext();
 
-            for (auto i = m_actors.begin(); i != m_actors.end();)
+            for (auto it = m_actors.begin(); it != m_actors.end();)
             {
-                (*i)->Update(deltaTime);
-                
+                (*it)->Update(deltaTime);
                 if (m_framesPassed % 60 == 0)
                 {
-                    (*i)->FixedUpdate(deltaTime);
+                    (*it)->FixedUpdate(deltaTime);
                 }
                 
-                if ((*i)->IsWaitingDestroy())
+                if ((*it)->IsWaitingDestroy())
                 {
-                    m_actors.erase(i);
+                    m_actors.erase(it);
                 }
                 else
                 {
-                    if ((*i)->HasTexture())
+                    if ((*it)->HasTexture())
                     {
-                        m_renderer->Render((*i)->GetTransform(), (*i)->GetTexture(), (*i)->GetSpriteSheetFrame());
+                        m_renderer->Render((*it)->GetTransform(), (*it)->GetTexture(), (*it)->HasAnimator() ? (*it)->GetAnimator()->GetSpriteSheetFrame() : 0);
                     }
-                    ++i;
+                    ++it;
                 }
             }
             
-
             m_renderer->SwapWindow();
         }
     }
@@ -85,9 +88,9 @@ namespace Engineering2D
         m_isRunning = false;
     }
 
-    std::shared_ptr<Texture> Scene::CreateTexture(const char* filePath, Vector2DInt tilling)
+    std::shared_ptr<Texture> Scene::CreateTexture(const char* filePath, Vector2DInt tilling) const
     {
-        return m_textureManager.get()->GetTexture(filePath, tilling);
+        return m_textureManager->GetTexture(filePath, tilling);
     }
 
     bool Scene::IsRunning() const
