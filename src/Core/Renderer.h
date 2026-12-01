@@ -15,7 +15,7 @@ namespace Engineering2D
 	/**
 	 * 
 	 */
-	class Graphics
+	class Renderer
 	{
 	private:
 		struct WindowImpl;
@@ -31,19 +31,23 @@ namespace Engineering2D
 		unsigned int transLoc;
 		unsigned int texLoc;
 		unsigned int tillingLoc;
+		unsigned int texSizeLoc;
+		unsigned int frameLoc;
 		
 		unsigned int m_shaderProgram;
+		
+		unsigned int GetUniformLocation(const std::string& name) const;
 		
 		void GetShaderSource(const std::string& path, std::string& sourceCode);
 		unsigned int CompileShader(GLenum type, const std::string& shaderSource);
 		unsigned int CreateShaderProgram(const std::string& vertexShaderSource, const std::string& fragmentShaderSource);
 		
 	public:
-		Graphics(const char* title, Math::Vector2DInt windowSize);
-		~Graphics();
+		Renderer(const char* title, Math::Vector2DInt windowSize);
+		~Renderer();
 		
 		void ClearContext() const;
-		void Render(const Math::Transform& transform, const Texture* texture) const;
+		void Render(const Math::Transform& transform, const Texture* texture, const int& frameToRender) const;
 		void SwapWindow() const;
 	};
 }

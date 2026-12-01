@@ -7,7 +7,7 @@ namespace Engineering2D
 
     Actor::Actor(std::string name, Transform transform) : m_name(name), m_transform(transform), m_active(true)
     {
-        Debug::Log("Created ", name);
+        Debug::Log("Created actor: ", name);
     }
     
     Actor::Actor(std::string name, Vector2D position, float rotation, Vector2D scale) : m_name(name), m_active(true)
@@ -15,10 +15,18 @@ namespace Engineering2D
         m_transform.position = position;
         m_transform.rotation = rotation;
         m_transform.scale = scale;
+        
+        Debug::Log("Created actor: ", name);
     }
-    
+
+    Actor::~Actor()
+    {
+        Debug::Log("Destroyed actor");
+    }
+
     Actor::Actor(Actor&& actor) noexcept
     {
+        m_name = actor.m_name;
         m_transform = actor.m_transform;
         m_texture = actor.m_texture;
         m_active = actor.m_active;
@@ -29,6 +37,7 @@ namespace Engineering2D
 
     Actor& Actor::operator=(Actor&& actor) noexcept
     {
+        m_name = actor.m_name;
         m_transform = actor.m_transform;
         m_texture = actor.m_texture;
         m_active = actor.m_active;
@@ -45,6 +54,11 @@ namespace Engineering2D
     const Texture* Actor::GetTexture() const
     {
         return m_texture.lock().get();
+    }
+
+    const int& Actor::GetSpriteSheetFrame() const
+    {
+        return m_currentSpriteSheetFrame;
     }
 
     void Actor::SetPosition(const Vector2D& position)

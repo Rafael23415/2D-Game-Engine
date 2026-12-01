@@ -19,7 +19,7 @@ add_executable(${PROJECT_NAME}
         src/main.cpp
         src/TestActor.h src/TestActor.cpp
         src/Core/Scene.h src/Core/Scene.cpp
-        src/Core/Graphics.h src/Core/Graphics.cpp
+        src/Core/Renderer.h src/Core/Renderer.cpp
         src/Core/InputManager.h src/Core/InputManager.cpp
         src/Core/TextureManager.h src/Core/TextureManager.cpp 
         src/Core/Actor.h src/Core/Actor.cpp

@@ -15,7 +15,7 @@ namespace Engineering2D
     public:
         Actor(std::string name, Math::Transform transform);
         Actor(std::string name, Math::Vector2D position = Math::Vector2D::zero(), float rotation = 0.0f, Math::Vector2D scale = Math::Vector2D::one());
-        virtual ~Actor() = default;
+        virtual ~Actor();
 
         Actor(const Actor& actor) = delete;
         Actor& operator=(const Actor& actor) = delete;
@@ -25,6 +25,7 @@ namespace Engineering2D
 
         const Math::Transform& GetTransform() const;
         const Texture* GetTexture() const;
+        const int& GetSpriteSheetFrame() const;
         
         void SetPosition(const Math::Vector2D& position);
         void SetRotation(const float& rotation);
@@ -32,6 +33,7 @@ namespace Engineering2D
         void SetTexture(const std::shared_ptr<Texture>& texture);
 
         virtual void Update(double deltaTime) = 0;
+        virtual void FixedUpdate(double deltaTime) = 0;
         virtual void Destroy();
         
         virtual void SetActive(bool active);
@@ -43,6 +45,7 @@ namespace Engineering2D
         std::string m_name;
         Math::Transform m_transform;
         std::weak_ptr<Texture> m_texture;
+        int m_currentSpriteSheetFrame = 0;
         bool m_active = true;
         bool m_waitingDestroy = false;
 

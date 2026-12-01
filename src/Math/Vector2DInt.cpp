@@ -74,7 +74,34 @@ namespace Engineering2D::Math
 
         return c;
     }
+    
+    Vector2DInt operator*(const Vector2DInt& a, const Vector2DInt& b)
+    {
+        Vector2DInt c = a;
+        c.x *= b.x;
+        c.y *= b.y;
 
+        return c;
+    }
+    
+    Vector2DInt operator/(const Vector2DInt& v, int s)
+    {
+        Vector2DInt c = v;
+        c.x /= s;
+        c.y /= s;
+        
+        return c;
+    }
+
+    Vector2DInt operator/(const Vector2DInt& a, const Vector2DInt& b)
+    {
+        Vector2DInt c = a;
+        c.x /= b.x;
+        c.y /= b.y;
+        
+        return c;
+    }
+    
     bool operator==(const Vector2DInt& a, const Vector2DInt& b)
     {
         return a.x == b.x && a.y == b.y;

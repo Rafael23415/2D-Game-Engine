@@ -9,20 +9,25 @@ namespace Engineering2D
 {
 	using namespace Math;
 
-	Texture::Texture(unsigned int textureIndex, Math::Vector2DInt tilling) : m_textureID(textureIndex), m_tilling(tilling)
+	Texture::Texture(unsigned int textureIndex, Vector2DInt textureSize, Vector2DInt tiling) : m_textureID(textureIndex), m_textureSize(textureSize), m_tiling(tiling)
 	{
-		Debug::Log("Created texture of ", tilling);
+		m_frameSize = textureSize / tiling;
 	}
-
+	
 	Texture::~Texture()
 	{
 		glDeleteTextures(1, &m_textureID);
-		Debug::Log("Destroyed texture");
+		Debug::Log("Destroyed texture: ", m_textureID);
 	}
 
 	const unsigned int& Texture::GetTextureID() const
 	{
 		return m_textureID;
+	}
+	
+	const Vector2DInt& Texture::GetTextureSize() const
+	{
+		return m_textureSize;
 	}
 
 	const Vector2DInt& Texture::GetFrameSize() const
@@ -30,9 +35,9 @@ namespace Engineering2D
 		return m_frameSize;
 	}
 
-	const Math::Vector2DInt& Texture::GetTilling() const
+	const Vector2DInt& Texture::GetTiling() const
 	{
-		return m_tilling;
+		return m_tiling;
 	}
 
 	//===========================================================================
@@ -41,18 +46,19 @@ namespace Engineering2D
 	{
 		if (const auto it = m_textures.find(filePath); it != m_textures.end())
 		{
-			Debug::Log("Loaded: ", filePath);
+			Debug::Log("Loaded texture: ", filePath);
 			return it->second;
 		}
 
 		unsigned int texture;
-
-		if (GenerateTexture(filePath, texture))
+		Vector2DInt textureSize;
+		
+		if (GenerateTexture(filePath, texture, textureSize))
 		{
-			auto p_texture = std::make_shared<Texture>(texture, tilling);
+			auto p_texture = std::make_shared<Texture>(texture, textureSize, tilling);
 			m_textures[filePath] = p_texture;
-
-			Debug::Log("Created: ", filePath);
+			
+			Debug::Log("Created texture: ", filePath, " ", tilling);
 
 			return p_texture;
 		}
@@ -62,7 +68,7 @@ namespace Engineering2D
 		return nullptr;
 	}
 
-	bool TextureManager::GenerateTexture(const char* filePath, unsigned int& textureID) const
+	bool TextureManager::GenerateTexture(const char* filePath, unsigned int& textureID, Vector2DInt& textureSize) const
 	{
 		GLuint textID;
 		glGenTextures(1, &textID);
@@ -76,13 +82,13 @@ namespace Engineering2D
 
 		stbi_set_flip_vertically_on_load(true);
 		
-		int width, height, nrChannels;
-		unsigned char* data = stbi_load(filePath, &width, &height, &nrChannels, 0);
+		int nrChannels;
+		unsigned char* data = stbi_load(filePath, &textureSize.x, &textureSize.y, &nrChannels, 0);
 		if (data) {
 
 			GLint format = nrChannels == 4 ? GL_RGBA : GL_RGB;
 			
-			glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, data);
+			glTexImage2D(GL_TEXTURE_2D, 0, format, textureSize.x, textureSize.y, 0, format, GL_UNSIGNED_BYTE, data);
 			glGenerateMipmap(GL_TEXTURE_2D);
 		}
 		else {

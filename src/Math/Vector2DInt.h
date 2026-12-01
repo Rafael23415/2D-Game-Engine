@@ -5,7 +5,7 @@
 namespace Engineering2D::Math
 {
     /**
-     * Vector with 2 int parameters.
+     * Vector with 2 integer parameters.
      * Can't be normalized.
      * 
      * @param int x
@@ -51,7 +51,13 @@ namespace Engineering2D::Math
     Vector2DInt operator-(const Vector2DInt& a, const Vector2DInt& b);
 
     Vector2DInt operator*(const Vector2DInt& v, int s);
-
+    
+    Vector2DInt operator*(const Vector2DInt& a, const Vector2DInt& b);
+    
+    Vector2DInt operator/(const Vector2DInt& v, int s);
+    
+    Vector2DInt operator/(const Vector2DInt& a, const Vector2DInt& b);
+    
     bool operator==(const Vector2DInt& a, const Vector2DInt& b);
 
     bool operator!=(const Vector2DInt& a, const Vector2DInt& b);

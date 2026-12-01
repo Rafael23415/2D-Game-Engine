@@ -1,4 +1,4 @@
-#include "Graphics.h"
+#include "Renderer.h"
 
 #include <SDL3/SDL.h>
 #include <glad/glad.h>
@@ -20,7 +20,7 @@ namespace Engineering2D
 	// Window implementation
 	// ---------------------------------------------------------
 
-	struct Graphics::WindowImpl
+	struct Renderer::WindowImpl
 	{
 		std::unique_ptr<SDL_Window, decltype(&SDL_DestroyWindow)> m_windowPtr;
 
@@ -44,7 +44,7 @@ namespace Engineering2D
 	// OpenGL context implementation
 	// ---------------------------------------------------------
 
-	struct Graphics::ContextImpl
+	struct Renderer::ContextImpl
 	{
 		SDL_GLContext m_contextPtr = nullptr;
 
@@ -67,10 +67,15 @@ namespace Engineering2D
 	};
 
 	// ---------------------------------------------------------
-	// Graphics
+	// Renderer
 	// ---------------------------------------------------------
 
-	void Graphics::GetShaderSource(const std::string& path, std::string& sourceCode)
+	unsigned int Renderer::GetUniformLocation(const std::string& name) const
+	{
+		return glGetUniformLocation(m_shaderProgram, name.c_str());
+	}
+
+	void Renderer::GetShaderSource(const std::string& path, std::string& sourceCode)
 	{
 		std::ifstream file(path.c_str());
 
@@ -85,7 +90,7 @@ namespace Engineering2D
 		}
 	}
 
-	unsigned int Graphics::CompileShader(GLenum type, const std::string& shaderSource)
+	unsigned int Renderer::CompileShader(GLenum type, const std::string& shaderSource)
 	{
 		GLuint shader = glCreateShader(type);
 		const char* source = shaderSource.c_str();
@@ -107,7 +112,7 @@ namespace Engineering2D
 		return shader;
 	}
 
-	unsigned int Graphics::CreateShaderProgram(const std::string& vertexShaderSource, const std::string& fragmentShaderSource)
+	unsigned int Renderer::CreateShaderProgram(const std::string& vertexShaderSource, const std::string& fragmentShaderSource)
 	{
 		/*
 		 * Shader called for every vertex.
@@ -157,7 +162,7 @@ namespace Engineering2D
 		return shaderProgram;
 	}
 
-	Graphics::Graphics(const char* title, Vector2DInt windowSize)
+	Renderer::Renderer(const char* title, Vector2DInt windowSize)
 	{
 		if (!SDL_Init(SDL_INIT_VIDEO)) {
 			throw std::runtime_error(std::string("SDL_Init failed: ") + SDL_GetError());
@@ -254,15 +259,17 @@ namespace Engineering2D
 		glVertexAttribPointer(1, vertexTextureCoordsSize, GL_FLOAT, GL_FALSE,
 			sizeof(vertices) / vertexAmount, (void*)(vertexPositionSize * sizeof(float)));
 		
-		transLoc = glGetUniformLocation(m_shaderProgram, "transform");
-		texLoc = glGetUniformLocation(m_shaderProgram, "m_texture");
-		tillingLoc = glGetUniformLocation(m_shaderProgram, "tilling");
+		transLoc = GetUniformLocation("transform");
+		tillingLoc = GetUniformLocation("tilling");
+		texSizeLoc = GetUniformLocation("textureSize");
+		frameLoc = GetUniformLocation("frame");
+		texLoc = GetUniformLocation("m_texture");
 		
 		// Unbind VAO
 		glBindVertexArray(0);
 	}
 	
-	Graphics::~Graphics()
+	Renderer::~Renderer()
 	{
 		glDeleteBuffers(1, &m_vbo);
 		glDeleteVertexArrays(1, &m_vao);
@@ -286,13 +293,13 @@ namespace Engineering2D
 		SDL_Quit();
 	}
 
-	void Graphics::ClearContext() const
+	void Renderer::ClearContext() const
 	{
 		glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT);
 	}
 	
-	void Graphics::Render(const Transform& transform, const Texture* texture) const
+	void Renderer::Render(const Transform& transform, const Texture* texture, const int& frameToRender) const
 	{
 		Vector2DInt windowSize;
 		SDL_GetWindowSize(SDL_GL_GetCurrentWindow(), &windowSize.x, &windowSize.y);
@@ -303,11 +310,14 @@ namespace Engineering2D
 		vertexTransform = glm::ortho(-(windowSize.x / 2.0f), windowSize.x / 2.0f, -(windowSize.y / 2.0f), windowSize.y / 2.0f);
 		vertexTransform = glm::translate(vertexTransform, glm::vec3(transform.position.x, transform.position.y, 1.0f));
 		vertexTransform = glm::rotate(vertexTransform, glm::radians(transform.rotation), glm::vec3(0.0f, 0.0f, 1.0f));
-		vertexTransform = glm::scale(vertexTransform, glm::vec3(transform.scale.x * 512, transform.scale.y * 512, 1.0f));
+		vertexTransform = glm::scale(vertexTransform, glm::vec3(transform.scale.x * texture->GetFrameSize().x, transform.scale.y * texture->GetFrameSize().y, 1.0f));
 		
 		glUniformMatrix4fv(transLoc, 1, GL_FALSE, glm::value_ptr(vertexTransform));
-		glUniform2f(tillingLoc, texture->GetTilling().x, texture->GetTilling().y);
-
+		glUniform2f(tillingLoc, texture->GetTiling().x, texture->GetTiling().y);
+		
+		glUniform2f(texSizeLoc, texture->GetTextureSize().x, texture->GetTextureSize().y);
+		glUniform1i(frameLoc, frameToRender);
+		
 		glActiveTexture(GL_TEXTURE0);
 		glBindTexture(GL_TEXTURE_2D, texture->GetTextureID());
 		
@@ -316,7 +326,7 @@ namespace Engineering2D
 		glBindVertexArray(0);
 	}
 	
-	void Graphics::SwapWindow() const
+	void Renderer::SwapWindow() const
 	{
 		if(m_window)
 		{

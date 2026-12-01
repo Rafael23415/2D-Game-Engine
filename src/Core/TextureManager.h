@@ -12,12 +12,13 @@ namespace Engineering2D
 	class Texture
 	{
 	public:
-		Texture(unsigned int textureIndex, Math::Vector2DInt tilling);
+		Texture(unsigned int textureIndex, Math::Vector2DInt textureSize, Math::Vector2DInt tiling);
 		~Texture();
 		
 		const unsigned int& GetTextureID() const;
+		const Math::Vector2DInt& GetTextureSize() const;
 		const Math::Vector2DInt& GetFrameSize() const;
-		const Math::Vector2DInt& GetTilling() const;
+		const Math::Vector2DInt& GetTiling() const;
 
 	private:
 		unsigned int m_textureID;
@@ -25,9 +26,9 @@ namespace Engineering2D
 		// SDL_FRect spritePositionScale;
 		// SDL_FRect spriteCrop;
 		//
-		// Vector2D textureSize;
+		Math::Vector2DInt m_textureSize;
 		Math::Vector2DInt m_frameSize;
-		Math::Vector2DInt m_tilling;
+		Math::Vector2DInt m_tiling;
 		//
 		// const float frame_duration = 0;
 		// float frameTime = 0;
@@ -46,6 +47,6 @@ namespace Engineering2D
 	private:
 		std::unordered_map<std::string, std::shared_ptr<Texture>> m_textures;
 
-		bool GenerateTexture(const char* filePath, unsigned int& textureID) const;
+		bool GenerateTexture(const char* filePath, unsigned int& textureID, Math::Vector2DInt& textureSize) const;
 	};
 }

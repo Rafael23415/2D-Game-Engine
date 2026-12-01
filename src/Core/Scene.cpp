@@ -18,7 +18,7 @@ namespace Engineering2D
         
         m_isRunning = true;
         
-        m_graphics = std::make_unique<Graphics>(name, windowSize);
+        m_renderer = std::make_unique<Renderer>(name, windowSize);
         m_inputManager = std::make_unique<InputManager>();
         m_textureManager = std::make_unique<TextureManager>();
         
@@ -48,12 +48,18 @@ namespace Engineering2D
             prevTime = currentTime;
             currentTime = SDL_GetTicksNS();
             deltaTime = (currentTime - prevTime) / 1e9f;
+            ++m_framesPassed;
             
-            m_graphics->ClearContext();
+            m_renderer->ClearContext();
 
             for (auto i = m_actors.begin(); i != m_actors.end();)
             {
                 (*i)->Update(deltaTime);
+                
+                if (m_framesPassed % 60 == 0)
+                {
+                    (*i)->FixedUpdate(deltaTime);
+                }
                 
                 if ((*i)->IsWaitingDestroy())
                 {
@@ -63,14 +69,14 @@ namespace Engineering2D
                 {
                     if ((*i)->HasTexture())
                     {
-                        m_graphics->Render((*i)->GetTransform(), (*i)->GetTexture());
+                        m_renderer->Render((*i)->GetTransform(), (*i)->GetTexture(), (*i)->GetSpriteSheetFrame());
                     }
                     ++i;
                 }
             }
             
 
-            m_graphics->SwapWindow();
+            m_renderer->SwapWindow();
         }
     }
 
