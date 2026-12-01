@@ -27,11 +27,6 @@ namespace Engineering2D
     
     void Scene::Start()
     {
-        for (auto i = m_actors.begin(); i != m_actors.end(); ++i)
-        {
-            (*i)->Start();
-        }
-        
         Update();
     }
 
@@ -67,7 +62,7 @@ namespace Engineering2D
                 
                 if ((*it)->IsWaitingDestroy())
                 {
-                    m_actors.erase(it);
+                    it = m_actors.erase(it);
                 }
                 else
                 {

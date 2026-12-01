@@ -33,7 +33,9 @@ namespace Engineering2D
             auto a = std::make_unique<T>(std::forward<Args>(args)...);
             T& ref = *a;
             m_actors.push_back(std::move(a));
-
+            
+            ref.Start();
+            
             return ref;
         }
         
@@ -45,8 +47,8 @@ namespace Engineering2D
             T& ref = *a;
             m_actors.push_back(std::move(a));
             
-            auto& actor = dynamic_cast<Actor&>(ref);
-            actor.SetTexture(CreateTexture(texturePath.c_str(), tiling));
+            ref.SetTexture(CreateTexture(texturePath.c_str(), tiling));
+            ref.Start();
             
             return ref;
         }
@@ -62,7 +64,7 @@ namespace Engineering2D
         
         std::vector<std::unique_ptr<Actor>> m_actors;
         
-        int m_framesPassed;
+        int m_framesPassed = 0;
         bool m_isRunning = false;
     };
 }

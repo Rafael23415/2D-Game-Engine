@@ -19,7 +19,7 @@ void TestActor::Start()
 	Actor::Start();
 	
 	CreateAnimation("idle", { 0 });
-	CreateAnimation("attack", { 0, 2, 4 }, 1.0f);
+	CreateAnimation("attack", { 0, 3, 6 }, 1.0f);
 	PlayAnimation("attack");
 }
 

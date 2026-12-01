@@ -6,7 +6,7 @@
 
 namespace Engineering2D
 {
-    bool Animation::operator!=(const Animation& anim) const
+    bool Animation::operator==(const Animation& anim) const
     {
         if (this->frames.size() != anim.frames.size())
         {
@@ -22,6 +22,11 @@ namespace Engineering2D
         }
     
         return true;
+    }
+
+    bool Animation::operator!=(const Animation& anim) const
+    {
+        return !(*this == anim);
     }
 
     Animator::Animator(const std::weak_ptr<Texture>& texture) : m_texture(texture)
@@ -65,23 +70,26 @@ namespace Engineering2D
     
     const int& Animator::GetSpriteSheetFrame() const
     {
-        return m_currentAnimationIndex;
+        return m_currentFrame;
     }
-
+    
     void Animator::Update(float deltaTime)
     {
-        m_timePassed += deltaTime;
-        
-        if (m_timePassed >= m_currentAnimation.lock()->speed)
+        if (m_currentAnimation.lock() != nullptr)
         {
-            m_timePassed = 0;
+            m_timePassed += deltaTime;
             
-            m_currentFrame = m_currentAnimation.lock()->frames[m_currentAnimationIndex];
-            ++m_currentAnimationIndex;
-        
-            if (m_currentAnimationIndex >= m_currentAnimation.lock()->frames.size())
+            while (m_timePassed >= m_currentAnimation.lock()->frameSeconds)
             {
-                m_currentAnimationIndex = 0;
+                m_timePassed -= m_currentAnimation.lock()->frameSeconds;
+                
+                m_currentFrame = m_currentAnimation.lock()->frames[m_currentAnimationIndex];
+                ++m_currentAnimationIndex;
+                
+                if (m_currentAnimationIndex >= m_currentAnimation.lock()->frames.size())
+                {
+                    m_currentAnimationIndex = 0;
+                }
             }
         }
     }

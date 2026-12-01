@@ -6,13 +6,13 @@ layout(location = 1) in vec2 texCoord;
 out vec2 TexCoord;
 
 uniform mat4 transform;
-uniform vec2 tilling;
+uniform vec2 tiling;
 uniform vec2 textureSize;
 uniform int frame;
 
 void main()
 {
-    vec2 frameSize = textureSize / tilling;
+    vec2 frameSize = textureSize / tiling;
     vec2 textureOffset = vec2(frameSize.x / textureSize.x * frame, 1 - frameSize.y / textureSize.y);
     
     while (textureOffset.x >= 1)
@@ -21,6 +21,6 @@ void main()
         textureOffset.y -= frameSize.y / textureSize.y;
     }
     
-    TexCoord = texCoord / tilling + textureOffset;
+    TexCoord = texCoord / tiling + textureOffset;
     gl_Position = transform * vec4(position, 1.0);
 }

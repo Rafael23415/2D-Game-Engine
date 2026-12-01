@@ -14,5 +14,4 @@ void main()
         discard;
 
     fragColor = texColor;
-
 }

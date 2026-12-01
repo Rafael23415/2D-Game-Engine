@@ -12,8 +12,9 @@ namespace Engineering2D
     struct Animation
     {
         std::vector<int> frames;
-        float speed;
+        float frameSeconds;
         
+        bool operator==(const Animation& anim) const;
         bool operator!=(const Animation& anim) const;
     };
 

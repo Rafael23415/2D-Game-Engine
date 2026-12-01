@@ -11,7 +11,7 @@
 using namespace Engineering2D;
 using namespace Math;
 
-int main(int argc, char* argv[])
+int main()
 {
     try
     {
