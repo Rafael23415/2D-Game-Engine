@@ -53,14 +53,17 @@ namespace Engineering2D
             
             m_renderer->ClearContext();
 
-            for (auto it = m_actors.begin(); it != m_actors.end();)
+            while (m_timePassed >= m_fixedTimeStep)
             {
-                while (m_timePassed >= m_fixedTimeStep)
+                for (auto it = m_actors.begin(); it != m_actors.end();)
                 {
                     (*it)->FixedUpdate(m_fixedTimeStep);
-                    m_timePassed -= m_fixedTimeStep;
                 }
-
+                m_timePassed -= m_fixedTimeStep;
+            }
+            
+            for (auto it = m_actors.begin(); it != m_actors.end();)
+            {
                 (*it)->Update(deltaTime);
                 
                 if ((*it)->HasTexture())
