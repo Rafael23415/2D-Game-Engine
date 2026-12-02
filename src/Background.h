@@ -11,6 +11,6 @@ public:
     Background(const std::string& name, const Math::Vector2D& position, float rotation, const Math::Vector2D& scale);
     
     void Start() override;
-    void Update(double deltaTime) override;
-    void FixedUpdate(double timeStep) override;
+    void Update(float deltaTime) override;
+    void FixedUpdate(float timeStep) override;
 };

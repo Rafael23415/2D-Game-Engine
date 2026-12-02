@@ -1,8 +1,8 @@
 ﻿#include "Scene.h"
 
-#include <stdexcept>
 #include <SDL3/SDL_timer.h>
-#include <box2d/box2d.h>
+#include <stdexcept>
+#include <algorithm>
 
 #include "Debug.h"
 
@@ -16,9 +16,6 @@ namespace Engineering2D
         {
             throw std::invalid_argument{"The window size must be greater than zero."};
         }
-        
-        b2WorldDef worldDef = b2DefaultWorldDef();
-        b2WorldId worldId = b2CreateWorld(&worldDef);
         
         m_isRunning = true;
 
@@ -52,7 +49,7 @@ namespace Engineering2D
             prevTime = currentTime;
             currentTime = SDL_GetTicksNS();
             deltaTime = (currentTime - prevTime) / 1e9f;
-            m_timePassed += deltaTime;
+            m_timePassed += std::min(deltaTime, m_maxFrameTime);
             
             m_renderer->ClearContext();
 

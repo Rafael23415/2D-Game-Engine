@@ -14,7 +14,7 @@ namespace Engineering2D
 
 	struct PhysicsWorld::WorldID_Impl
 	{
-		b2WorldId m_id;
+		b2WorldId m_id = b2_nullWorldId;
 
 		WorldID_Impl(const b2WorldId& id) : m_id(id)
 		{
@@ -58,20 +58,48 @@ namespace Engineering2D
 		return *this;
 	}
 
-	PhysicsBody& PhysicsWorld::CreateActor()
+	void PhysicsWorld::CreateBody(PhysicsAttributes& attributes)
 	{
-		m_physicBodies.push_back(std::make_shared<PhysicsBody>());
-
-		return ;
+		b2BodyDef bodyDef = b2DefaultBodyDef();
+		bodyDef.type = static_cast<b2BodyType>(attributes.type);
+		bodyDef.position = { attributes.transform.position.x, attributes.transform.position.y };
+		bodyDef.rotation = b2MakeRot(attributes.transform.rotation);
+		bodyDef.linearVelocity = { attributes.linearVelocity.x, attributes.linearVelocity.y };
+		bodyDef.gravityScale = attributes.gravityScale;
+		bodyDef.isBullet = attributes.isBullet;
+		bodyDef.isEnabled = attributes.isEnabled;
+		
+		b2BodyId body = b2CreateBody(m_worldId->m_id, &bodyDef);
+		
+		if (!b2Body_IsValid(body))
+		{
+			Debug::LogError("Failed to create a physics body");
+			return;
+		}
+		
+		b2SurfaceMaterial material = b2DefaultSurfaceMaterial();
+		material.friction = attributes.friction;
+		material.restitution = attributes.bounciness;
+		
+		b2ShapeDef shapeDef = b2DefaultShapeDef();
+		shapeDef.density = attributes.mass;
+		shapeDef.material = material;
+		shapeDef.filter.categoryBits = attributes.filterCategory;
+		shapeDef.filter.maskBits = attributes.filterMask;
+		shapeDef.filter.groupIndex = attributes.groupIndex;
+		
+		b2Polygon box = b2MakeBox(0.5f, 0.5f);
+		b2ShapeId shapeId = b2CreatePolygonShape(body, &shapeDef, &box);
+		
+		if (!b2Shape_IsValid(shapeId))
+		{
+			Debug::LogError("Failed to create a physics shape");
+			return;
+		}
 	}
 
 	void PhysicsWorld::WorldFixedUpdate(float timeStep) const
 	{
 		b2World_Step(m_worldId->m_id, timeStep, subStepCount);
-	}
-
-	PhysicsWorld::WorldID_Impl& PhysicsWorld::GetID() const
-	{
-		return *m_worldId;
 	}
 }

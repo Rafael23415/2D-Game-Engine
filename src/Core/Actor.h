@@ -35,8 +35,8 @@ namespace Engineering2D
         void SetTexture(const std::shared_ptr<Texture>& texture);
         
         virtual void Start() = 0;
-        virtual void Update(double deltaTime);
-        virtual void FixedUpdate(double timeStep) = 0;
+        virtual void Update(float deltaTime);
+        virtual void FixedUpdate(float timeStep) = 0;
         virtual void Destroy();
         
         virtual void SetActive(bool active);

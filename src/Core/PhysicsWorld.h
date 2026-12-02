@@ -16,8 +16,6 @@ namespace Engineering2D
 
 		int subStepCount = 4;
 
-		std::vector<std::shared_ptr<PhysicsBody>> m_physicBodies;
-
 	public:
 		PhysicsWorld(const Math::Vector2D& gravity = { 0.0f, 9.8f });
 		~PhysicsWorld() = default;
@@ -27,9 +25,8 @@ namespace Engineering2D
 		PhysicsWorld(PhysicsWorld&& other) noexcept;
 		PhysicsWorld& operator=(PhysicsWorld&& other) noexcept;
 
-		PhysicsBody& CreateActor();
+		void CreateBody(PhysicsAttributes& attributes);
 
 		void WorldFixedUpdate(float timeStep) const;
-		WorldID_Impl& GetID() const;
 	};
 }

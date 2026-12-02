@@ -19,12 +19,12 @@ void TestActor::Start()
 	PlayAnimation("attack");
 }
 
-void TestActor::Update(double deltaTime)
+void TestActor::Update(float deltaTime)
 {
 	Actor::Update(deltaTime);
 }
 
-void TestActor::FixedUpdate(double deltaTime)
+void TestActor::FixedUpdate(float timeStep)
 {
 }
 

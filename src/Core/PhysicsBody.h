@@ -1,6 +1,7 @@
 #pragma once
 
-#include "PhysicsWorld.h"
+#include <cstdint>
+
 #include "Transform.h"
 #include "Vector2D.h"
 
@@ -9,32 +10,35 @@ namespace Engineering2D
 	enum PhysicsBodyType
 	{
 		/// Zero mass, zero velocity, may be manually moved
-		StaticBody,
+		Static = 0,
 
 		/// Zero mass, velocity set by user, moved by solver
-		KinematicBody,
+		Kinematic,
 
 		/// Positive mass, velocity determined by forces, moved by solver
-		DynamicBody,
+		Dynamic,
 	};
-
+	
+	struct PhysicsAttributes
+	{
+		PhysicsBodyType type { Static };
+		Math::Transform transform;
+		Math::Vector2D linearVelocity;
+		float gravityScale { 1.0f };
+		float friction { 0.2f };
+		float bounciness { 0.2f };
+		bool isBullet { false };
+		bool isEnabled { true };
+		float mass { 1.0f };
+		uint16_t filterCategory { 0 };
+		uint16_t filterMask { 0 };
+		uint16_t groupIndex { 0 };
+	};
+	
 	class PhysicsBody
 	{
 	public:
-		PhysicsBody(const PhysicsWorld& worldId, const PhysicsBodyType& bodyType, const Math::Transform& transform);
+		PhysicsBody() = default;
 		~PhysicsBody() = default;
-
-		PhysicsBody(const PhysicsBody&) = delete;
-		PhysicsBody& operator=(const PhysicsBody&) = delete;
-		PhysicsBody(PhysicsBody&& other) noexcept;
-		PhysicsBody& operator=(PhysicsBody&& other) noexcept;
-
-		void SetVelocity(const Math::Vector2D& velocity);
-
-	private:
-		struct BodyID_Impl;
-		std::unique_ptr<BodyID_Impl> m_bodyId = nullptr;
-
-		PhysicsBodyType m_bodyType = PhysicsBodyType::StaticBody;
 	};
 }

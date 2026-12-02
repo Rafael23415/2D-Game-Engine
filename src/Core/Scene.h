@@ -67,7 +67,8 @@ namespace Engineering2D
         std::vector<std::unique_ptr<Actor>> m_actors;
         
         float m_timePassed = 0;
-        const float m_fixedTimeStep = 1.0f / 60.0f;
+        static constexpr float m_fixedTimeStep = 1.0f / 60.0f;
+        static constexpr float m_maxFrameTime = 0.25f;
         bool m_isRunning = false;
     };
 }

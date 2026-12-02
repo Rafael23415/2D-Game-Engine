@@ -319,6 +319,10 @@ namespace Engineering2D
 
 	Renderer::Renderer(const char* title, Vector2DInt windowSize)
 	{
+		if (!SDL_Init(SDL_INIT_VIDEO)) {
+			throw std::runtime_error(std::string("SDL_Init failed: ") + SDL_GetError());
+		}
+		
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
@@ -327,7 +331,7 @@ namespace Engineering2D
 		int profileMask;
 		int majorVersion;
 		int minorVersion;
-
+		
 		SDL_GL_GetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, &profileMask);
 		SDL_GL_GetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, &majorVersion);
 		SDL_GL_GetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, &minorVersion);

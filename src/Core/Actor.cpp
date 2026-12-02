@@ -81,7 +81,7 @@ namespace Engineering2D
         m_texture = texture;
     }
 
-    void Actor::Update(double deltaTime)
+    void Actor::Update(float deltaTime)
     {
         if (m_animator)
         {

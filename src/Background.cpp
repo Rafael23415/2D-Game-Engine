@@ -16,11 +16,12 @@ void Background::Start()
 {
 }
 
-void Background::Update(double deltaTime)
+void Background::Update(float deltaTime)
 {
+    Actor::Update(deltaTime);
 }
 
-void Background::FixedUpdate(double timeStep)
+void Background::FixedUpdate(float timeStep)
 {
     m_transform.position.y += 25 * timeStep;
 }

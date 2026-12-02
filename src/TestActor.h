@@ -15,7 +15,7 @@ public:
 
 	// Inherited via Actor
 	void Start() override;
-	void Update(double deltaTime) override;
-	void FixedUpdate(double deltaTime) override;
+	void Update(float deltaTime) override;
+	void FixedUpdate(float timeStep) override;
 	void Destroy() override;
 };
