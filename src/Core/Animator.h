@@ -24,6 +24,11 @@ namespace Engineering2D
         Animator(const std::weak_ptr<Texture>& texture);
         ~Animator() = default;
         
+        Animator(const Animator& anim) = delete;
+        Animator& operator=(const Animator& anim) = delete;
+        Animator(Animator&& anim) noexcept;
+        Animator& operator=(Animator&& anim) noexcept;
+        
         void CreateAnimation(const std::string& name, const std::vector<int>& animation, float speed);
         void PlayAnimation(const std::string& name);
         const int& GetSpriteSheetFrame() const;

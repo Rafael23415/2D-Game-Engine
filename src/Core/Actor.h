@@ -7,7 +7,6 @@
 
 #include <memory>
 #include <string>
-#include <unordered_map>
 
 namespace Engineering2D
 {
@@ -54,7 +53,6 @@ namespace Engineering2D
         std::weak_ptr<Texture> m_texture;
         std::unique_ptr<Animator> m_animator;
         
-        bool m_hasAnimator = false;
         bool m_active = true;
         bool m_waitingDestroy = false;
     };

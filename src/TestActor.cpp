@@ -14,12 +14,8 @@ TestActor::TestActor(std::string name, Vector2D position, float rotation, Vector
 
 void TestActor::Start()
 {
-	m_hasAnimator = true;
-	
-	Actor::Start();
-	
 	CreateAnimation("idle", { 0 });
-	CreateAnimation("attack", { 0, 3, 6 }, 1.0f);
+	CreateAnimation("attack", { 0, 3, 6 }, 0.25f);
 	PlayAnimation("attack");
 }
 

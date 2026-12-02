@@ -39,7 +39,7 @@ namespace Engineering2D
 		
 		~Window_Impl()
 		{
-			Debug::Log("Deleted window");
+			Debug::Log("Destroyed window");
 		}
 
 		void SwapWindow() const
@@ -71,6 +71,7 @@ namespace Engineering2D
 		~Context_Impl()
 		{
 			SDL_GL_DestroyContext(*m_contextPtr);
+			Debug::Log("Destroyed context");
 		}
 	};
 
@@ -78,11 +79,10 @@ namespace Engineering2D
 	// VBO implementation
 	// ---------------------------------------------------------
 	
-	struct Renderer::VBO_Impl
+	class Renderer::VBO_Impl
 	{
-		unsigned int m_vboImpl = 0;
-		
-		VBO_Impl(const float vertices[])
+	public:
+		VBO_Impl(const int amount, const float vertices[])
 		{
 			// GPU Buffer
 			glGenBuffers(1, &m_vboImpl);
@@ -91,37 +91,37 @@ namespace Engineering2D
 			
 			if (auto error = glGetError())
 			{
-				throw std::runtime_error("Failed to create VBO: " + error);
+				throw std::runtime_error(std::string("Failed to create VBO: ") + std::to_string(error));
 			}
 			
-			glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+			glBufferData(GL_ARRAY_BUFFER, sizeof(float) * amount, vertices, GL_STATIC_DRAW);
 		}
 		
 		~VBO_Impl()
 		{
 			glDeleteBuffers(1, &m_vboImpl);
 		}
+		
+	private:
+		unsigned int m_vboImpl = 0;
 	};
 	
 	// ---------------------------------------------------------
 	// VAO implementation
 	// ---------------------------------------------------------
 	
-	struct Renderer::VAO_Impl
+	class Renderer::VAO_Impl
 	{
-		unsigned int m_vaoImpl = 0;
-		
+	public:
 		VAO_Impl()
 		{
 			// Vertex attributes
 			glGenVertexArrays(1, &m_vaoImpl);
-
+			
 			if (auto error = glGetError())
 			{
-				throw std::runtime_error("Failed to create VAO: " + error);
+				throw std::runtime_error(std::string("Failed to create VAO: ") + std::to_string(error));
 			}
-			
-			glBindVertexArray(m_vaoImpl);
 		}
 		
 		~VAO_Impl()
@@ -145,44 +145,48 @@ namespace Engineering2D
 			glVertexAttribPointer(index, size, GL_FLOAT, GL_FALSE,
 				stride, (void*)(offset * sizeof(float)));
 		}
+		
+	private:
+		unsigned int m_vaoImpl = 0;
 	};
 	
 	// ---------------------------------------------------------
 	// EBO implementation
 	// ---------------------------------------------------------
 
-	struct Renderer::EBO_Impl
+	class Renderer::EBO_Impl
 	{
-		unsigned int m_eboImpl = 0;
-		
-		EBO_Impl(const unsigned int indices[])
+	public:
+		EBO_Impl(const int amount, const unsigned int indices[])
 		{
 			// Index Buffer
 			glGenBuffers(1, &m_eboImpl);
 
 			if (auto error = glGetError())
 			{
-				throw std::runtime_error("Failed to create EBO: " + error);
+				throw std::runtime_error(std::string("Failed to create EBO: ") + std::to_string(error));
 			}
 			
 			glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_eboImpl);
-			glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
+			glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(float) * amount, indices, GL_STATIC_DRAW);
 		}
 		
 		~EBO_Impl()
 		{
 			glDeleteBuffers(1, &m_eboImpl);
 		}
+		
+	private:
+		unsigned int m_eboImpl = 0;
 	};
 	
 	// ---------------------------------------------------------
 	// Shader Program implementation
 	// ---------------------------------------------------------
 	
-	struct Renderer::ShaderProgram_Impl
+	class Renderer::ShaderProgram_Impl
 	{
-		unsigned int m_shaderProgramImpl = 0;
-		
+	public:
 		ShaderProgram_Impl()
 		{
 			std::string vertexShaderSource;
@@ -195,7 +199,7 @@ namespace Engineering2D
 			
 			if (auto error = glGetError())
 			{
-				throw std::runtime_error("Failed to create Shader Program: " + error);
+				throw std::runtime_error(std::string("Failed to create Shader Program: ") + std::to_string(error));
 			}
 		}
 		
@@ -203,7 +207,27 @@ namespace Engineering2D
 		{
 			glDeleteProgram(m_shaderProgramImpl);
 		}
-
+		
+		void UseProgram() const
+		{
+			glUseProgram(m_shaderProgramImpl);
+		}
+		
+		int GetUniformLocation(const std::string& name) const
+		{
+			int location = glGetUniformLocation(m_shaderProgramImpl, name.c_str());
+			
+			if (location < 0)
+			{
+				Debug::LogError("SHADERS: Uniform location '", name, "' not found");
+			}
+			
+			return location;
+		}
+		
+	private:
+		unsigned int m_shaderProgramImpl = 0;
+		
 		void GetShaderSource(const std::string& path, std::string& sourceCode)
 		{
 			std::ifstream file(path.c_str());
@@ -286,23 +310,6 @@ namespace Engineering2D
 				throw std::runtime_error(std::string("ERROR::SHADER::PROGRAM::LINKING_FAILED\n") + infoLog);
 			}
 		}
-		
-		void UseProgram() const
-		{
-			glUseProgram(m_shaderProgramImpl);
-		}
-		
-		int GetUniformLocation(const std::string& name) const
-		{
-			int location = glGetUniformLocation(m_shaderProgramImpl, name.c_str());
-			
-			if (location < 0)
-			{
-				Debug::LogError("SHADERS: Uniform location '", name, "' not found");
-			}
-			
-			return location;
-		}
 	};
 	
 #pragma endregion
@@ -313,10 +320,6 @@ namespace Engineering2D
 
 	Renderer::Renderer(const char* title, Vector2DInt windowSize)
 	{
-		if (!SDL_Init(SDL_INIT_VIDEO)) {
-			throw std::runtime_error(std::string("SDL_Init failed: ") + SDL_GetError());
-		}
-
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
@@ -368,17 +371,18 @@ namespace Engineering2D
 		};
 		
 		m_vao = std::make_unique<VAO_Impl>();
-		m_vbo = std::make_unique<VBO_Impl>(vertices);
-		m_ebo = std::make_unique<EBO_Impl>(indices);
-		m_shaderProgram = std::make_unique<ShaderProgram_Impl>();
-		
-		m_shaderProgram->UseProgram();
 		
 		// Bind VAO
 		m_vao->Bind();
 		
-		m_vao->VertexAttributePointer(0, sizeof(vertices) / vertexAmount, vertexPositionSize, 0);
-		m_vao->VertexAttributePointer(1, sizeof(vertices) / vertexAmount,  vertexTextureCoordsSize, vertexPositionSize);
+		m_vbo = std::make_unique<VBO_Impl>(20, vertices);
+		m_ebo = std::make_unique<EBO_Impl>(6, indices);
+		m_shaderProgram = std::make_unique<ShaderProgram_Impl>();
+		
+		m_shaderProgram->UseProgram();
+		
+		m_vao->VertexAttributePointer(0, vertexPositionSize, sizeof(vertices) / vertexAmount, 0);
+		m_vao->VertexAttributePointer(1, vertexTextureCoordsSize, sizeof(vertices) / vertexAmount, vertexPositionSize);
 		
 		transLoc = m_shaderProgram->GetUniformLocation("transform");
 		tilingLoc = m_shaderProgram->GetUniformLocation("tiling");
@@ -392,6 +396,13 @@ namespace Engineering2D
 	
 	Renderer::~Renderer()
 	{
+		m_vao.reset();
+		m_vbo.reset();
+		m_ebo.reset();
+		m_shaderProgram.reset();
+		m_context.reset();
+		m_window.reset();
+		
 		Debug::Log("Quit Application");
 		
 		SDL_Quit();
@@ -430,7 +441,7 @@ namespace Engineering2D
 		glBindTexture(GL_TEXTURE_2D, texture->GetTextureID());
 		
 		m_vao->Bind();
-		//glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);
+		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);
 		m_vao->Unbind();
 	}
 	

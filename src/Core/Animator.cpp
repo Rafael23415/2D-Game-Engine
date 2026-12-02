@@ -6,6 +6,10 @@
 
 namespace Engineering2D
 {
+    // ---------------------------------------------------------
+    // Animation
+    // ---------------------------------------------------------
+    
     bool Animation::operator==(const Animation& anim) const
     {
         if (this->frames.size() != anim.frames.size())
@@ -28,8 +32,20 @@ namespace Engineering2D
     {
         return !(*this == anim);
     }
+    
+    // ---------------------------------------------------------
+    // Animator
+    // ---------------------------------------------------------
 
     Animator::Animator(const std::weak_ptr<Texture>& texture) : m_texture(texture)
+    {
+    }
+
+    Animator::Animator(Animator&& anim) noexcept
+    {
+    }
+
+    Animator& Animator::operator=(Animator&& anim) noexcept
     {
     }
 

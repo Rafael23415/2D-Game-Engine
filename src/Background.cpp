@@ -14,7 +14,6 @@ Background::Background(const std::string& name, const Math::Vector2D& position, 
 
 void Background::Start()
 {
-    Actor::Start();
 }
 
 void Background::Update(double deltaTime)
