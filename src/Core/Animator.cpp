@@ -43,10 +43,18 @@ namespace Engineering2D
 
     Animator::Animator(Animator&& anim) noexcept
     {
+        m_texture = std::move(anim.m_texture);
+        m_animations = anim.m_animations;
+        m_currentAnimation = m_animations.begin()->second;
     }
 
     Animator& Animator::operator=(Animator&& anim) noexcept
     {
+        m_texture = std::move(anim.m_texture);
+        m_animations = anim.m_animations;
+        m_currentAnimation = m_animations.begin()->second;
+
+        return *this;
     }
 
     void Animator::CreateAnimation(const std::string& name, const std::vector<int>& animation, float speed)

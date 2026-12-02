@@ -12,5 +12,5 @@ public:
     
     void Start() override;
     void Update(double deltaTime) override;
-    void FixedUpdate(double deltaTime) override;
+    void FixedUpdate(double timeStep) override;
 };

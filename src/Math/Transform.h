@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Vector2D.h"
-
 #include <iosfwd>
+
+#include "Vector2D.h"
 
 namespace Engineering2D::Math
 {

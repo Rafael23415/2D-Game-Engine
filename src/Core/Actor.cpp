@@ -119,7 +119,7 @@ namespace Engineering2D
         return m_waitingDestroy;
     }
 
-    void Actor::CreateAnimation(const std::string& name, const std::vector<int>& animation, float speed) const
+    void Actor::CreateAnimation(const std::string& name, const std::vector<int>& animation, float speed)
     {
         if (!m_animator)
         {

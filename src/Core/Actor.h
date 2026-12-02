@@ -1,12 +1,12 @@
 ﻿#pragma once
 
+#include <memory>
+#include <string>
+
 #include "Vector2D.h"
 #include "TextureManager.h"
 #include "Transform.h"
 #include "Animator.h"
-
-#include <memory>
-#include <string>
 
 namespace Engineering2D
 {
@@ -33,9 +33,9 @@ namespace Engineering2D
         void SetScale(const Math::Vector2D& scale);
         void SetTexture(const std::shared_ptr<Texture>& texture);
         
-        virtual void Start();
+        virtual void Start() = 0;
         virtual void Update(double deltaTime);
-        virtual void FixedUpdate(double deltaTime) = 0;
+        virtual void FixedUpdate(double timeStep) = 0;
         virtual void Destroy();
         
         virtual void SetActive(bool active);
@@ -45,7 +45,7 @@ namespace Engineering2D
         bool IsWaitingDestroy() const;
     
     protected:
-        void CreateAnimation(const std::string& name, const std::vector<int>& animation, float speed = 0) const;
+        void CreateAnimation(const std::string& name, const std::vector<int>& animation, float speed = 0);
         void PlayAnimation(const std::string& name) const;
         
         std::string m_name;

@@ -23,15 +23,9 @@ namespace Engineering2D
 	private:
 		unsigned int m_textureID;
 
-		// SDL_FRect spritePositionScale;
-		// SDL_FRect spriteCrop;
-		//
 		Math::Vector2DInt m_textureSize;
 		Math::Vector2DInt m_frameSize;
 		Math::Vector2DInt m_tiling;
-		//
-		// const float frame_duration = 0;
-		// float frameTime = 0;
 	};
 	
 	//===========================================================================

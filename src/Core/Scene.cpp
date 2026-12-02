@@ -2,6 +2,7 @@
 
 #include <stdexcept>
 #include <SDL3/SDL_timer.h>
+#include <box2d/box2d.h>
 
 #include "Debug.h"
 
@@ -16,13 +17,21 @@ namespace Engineering2D
             throw std::invalid_argument{"The window size must be greater than zero."};
         }
         
-        m_isRunning = true;
+        b2WorldDef worldDef = b2DefaultWorldDef();
+        b2WorldId worldId = b2CreateWorld(&worldDef);
         
+        m_isRunning = true;
+
         m_renderer = std::make_unique<Renderer>(name, windowSize);
         m_inputManager = std::make_unique<InputManager>();
         m_textureManager = std::make_unique<TextureManager>();
-        
+
         Debug::Log("Created scene");
+    }
+
+    Scene::~Scene()
+    {
+        b2DestroyWorld();
     }
     
     void Scene::Start()
@@ -48,28 +57,31 @@ namespace Engineering2D
             prevTime = currentTime;
             currentTime = SDL_GetTicksNS();
             deltaTime = (currentTime - prevTime) / 1e9f;
-            ++m_framesPassed;
+            m_timePassed += deltaTime;
             
             m_renderer->ClearContext();
 
             for (auto it = m_actors.begin(); it != m_actors.end();)
             {
-                (*it)->Update(deltaTime);
-                if (m_framesPassed % 60 == 0)
+                while (m_timePassed >= m_fixedTimeStep)
                 {
-                    (*it)->FixedUpdate(deltaTime);
+                    (*it)->FixedUpdate(m_fixedTimeStep);
+                    m_timePassed -= m_fixedTimeStep;
                 }
+
+                (*it)->Update(deltaTime);
                 
+                if ((*it)->HasTexture())
+                {
+                    m_renderer->Render((*it)->GetTransform(), (*it)->GetTexture(), (*it)->HasAnimator() ? (*it)->GetAnimator()->GetSpriteSheetFrame() : 0);
+                }
+
                 if ((*it)->IsWaitingDestroy())
                 {
                     it = m_actors.erase(it);
                 }
                 else
                 {
-                    if ((*it)->HasTexture())
-                    {
-                        m_renderer->Render((*it)->GetTransform(), (*it)->GetTexture(), (*it)->HasAnimator() ? (*it)->GetAnimator()->GetSpriteSheetFrame() : 0);
-                    }
                     ++it;
                 }
             }

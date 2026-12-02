@@ -1,5 +1,4 @@
 #include "Renderer.h"
-#include "Renderer.h"
 
 #include <SDL3/SDL.h>
 #include <glad/glad.h>
@@ -36,7 +35,7 @@ namespace Engineering2D
 
 			Debug::Log("Created window: ", title, " | ", windowSize);
 		}
-		
+
 		~Window_Impl()
 		{
 			Debug::Log("Destroyed window");
@@ -333,7 +332,7 @@ namespace Engineering2D
 		SDL_GL_GetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, &majorVersion);
 		SDL_GL_GetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, &minorVersion);
 		
-		Debug::Log(profileMask == 1 ? "OpenGL Core Profile" : profileMask == 2 ? "OpenGL Compatibility Profile" : "GLX_CONTEXT_ES2_PROFILE_BIT_EXT", " | Version ", majorVersion, ".", minorVersion);
+		Debug::Log(profileMask == 1 ? "OpenGL Core Profile" : (profileMask == 2 ? "OpenGL Compatibility Profile" : "GLX_CONTEXT_ES2_PROFILE_BIT_EXT"), " | Version ", majorVersion, ".", minorVersion);
 
 		m_window = std::make_unique<Window_Impl>(title, windowSize);
 		if (!m_window) {

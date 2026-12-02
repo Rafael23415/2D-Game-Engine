@@ -18,9 +18,9 @@ void Background::Start()
 
 void Background::Update(double deltaTime)
 {
-    m_transform.position.y += 25 * deltaTime;
 }
 
-void Background::FixedUpdate(double deltaTime)
+void Background::FixedUpdate(double timeStep)
 {
+    m_transform.position.y += 25 * timeStep;
 }
