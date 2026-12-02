@@ -21,7 +21,7 @@ int main()
                                                    "Background", Transform{ .scale = Vector2D::one() * 2 });
         
         scene.CreateActorWithTexture<TestActor>("assets/Ship1.bmp",  { 7, 1 },
-                                                   "Player", Transform{{-300.0f,  100.0f}, 0.0f, Vector2D::one()});
+                                                   "Player", Transform{{-300.0f,  100.0f}, 0.0f, Vector2D::one() * 5});
         
         scene.CreateActorWithTexture<TestActor>("assets/LonerA.bmp", { 4, 4 },
                                                    "Loner1", Transform{{ 200.0f,  250.0f}, 45.0f,Vector2D::one()});

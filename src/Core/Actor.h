@@ -7,6 +7,7 @@
 #include "TextureManager.h"
 #include "Transform.h"
 #include "Animator.h"
+#include "PhysicsWorld.h"
 
 namespace Engineering2D
 {

@@ -2,6 +2,8 @@
 
 #include <box2d/box2d.h>
 
+#include "Debug.h"
+
 namespace Engineering2D
 {
 	using namespace Math;
@@ -28,27 +30,6 @@ namespace Engineering2D
 	};
 
 	// ---------------------------------------------------------
-	// Physics Body implementation
-	// ---------------------------------------------------------
-
-	struct PhysicsBody::BodyID_Impl
-	{
-		b2BodyId m_id;
-
-		BodyID_Impl(const b2BodyId& id) : m_id(id)
-		{
-		}
-
-		~BodyID_Impl()
-		{
-			if (b2Body_IsValid(m_id))
-			{
-				b2DestroyBody(m_id);
-			}
-		}
-	};
-
-	// ---------------------------------------------------------
 	// Physics World
 	// ---------------------------------------------------------
 
@@ -59,25 +40,38 @@ namespace Engineering2D
 		m_worldId = std::make_unique<WorldID_Impl>(b2CreateWorld(&worldDef));
 	}
 
-	PhysicsWorld::~PhysicsWorld()
+	PhysicsWorld::PhysicsWorld(PhysicsWorld&& other) noexcept
 	{
-		
+		m_worldId = std::move(other.m_worldId);
 	}
 
-	void PhysicsWorld::WorldStep(float timeStep)
+	PhysicsWorld& PhysicsWorld::operator=(PhysicsWorld&& other) noexcept
+	{
+		if (this != &other) {
+			if (b2World_IsValid(m_worldId->m_id))
+			{
+				b2DestroyWorld(m_worldId->m_id);
+			}
+
+			m_worldId = std::move(other.m_worldId);
+		}
+		return *this;
+	}
+
+	PhysicsBody& PhysicsWorld::CreateActor()
+	{
+		m_physicBodies.push_back(std::make_shared<PhysicsBody>());
+
+		return ;
+	}
+
+	void PhysicsWorld::WorldFixedUpdate(float timeStep) const
 	{
 		b2World_Step(m_worldId->m_id, timeStep, subStepCount);
 	}
 
-	// ---------------------------------------------------------
-	// Physics Body
-	// ---------------------------------------------------------
-
-	PhysicsBody::PhysicsBody(PhysicsBodyType bodyType)
+	PhysicsWorld::WorldID_Impl& PhysicsWorld::GetID() const
 	{
-		b2BodyDef bodyDef = b2DefaultBodyDef();
-		b2CreateBody();
-
-
+		return *m_worldId;
 	}
 }

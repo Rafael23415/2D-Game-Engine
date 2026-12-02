@@ -28,11 +28,6 @@ namespace Engineering2D
 
         Debug::Log("Created scene");
     }
-
-    Scene::~Scene()
-    {
-        b2DestroyWorld();
-    }
     
     void Scene::Start()
     {

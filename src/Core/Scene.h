@@ -5,7 +5,7 @@
 #include <concepts>
 #include <utility>
 
-#include "PhysicsWorld.h"
+//#include "PhysicsWorld.h"
 #include "Renderer.h"
 #include "InputManager.h"
 #include "TextureManager.h"
@@ -21,7 +21,7 @@ namespace Engineering2D
     {
     public:
         Scene(const char* name, const Math::Vector2DInt& windowSize);
-        ~Scene();
+        ~Scene() = default;
         
         void Start();
         void Update();
@@ -59,7 +59,7 @@ namespace Engineering2D
         bool IsRunning() const;
         
     private:
-        std::unique_ptr<PhysicsWorld> m_physicsWorld;
+        //std::unique_ptr<PhysicsWorld> m_physicsWorld;
         std::unique_ptr<Renderer> m_renderer;
         std::unique_ptr<InputManager> m_inputManager;
         std::unique_ptr<TextureManager> m_textureManager;

@@ -21,6 +21,7 @@ add_executable(${PROJECT_NAME}
         src/Background.h src/Background.cpp
         src/Core/Scene.h src/Core/Scene.cpp
         src/Core/PhysicsWorld.h src/Core/PhysicsWorld.cpp
+        src/Core/PhysicsBody.h src/Core/PhysicsBody.cpp
         src/Core/Renderer.h src/Core/Renderer.cpp
         src/Core/InputManager.h src/Core/InputManager.cpp
         src/Core/TextureManager.h src/Core/TextureManager.cpp 

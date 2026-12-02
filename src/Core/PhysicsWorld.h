@@ -1,46 +1,35 @@
 #pragma once
 
 #include <memory>
+#include <vector>
 
 #include "Vector2D.h"
+#include "PhysicsBody.h"
 
 namespace Engineering2D
 {
-	enum PhysicsBodyType
-	{
-		/// Zero mass, zero velocity, may be manually moved
-		StaticBody,
-
-		/// Zero mass, velocity set by user, moved by solver
-		KinematicBody,
-
-		/// Positive mass, velocity determined by forces, moved by solver
-		DynamicBody,
-	};
-
 	class PhysicsWorld
 	{
-	public:
-		PhysicsWorld(const Math::Vector2D& gravity = { 0.0f, 9.8f });
-		~PhysicsWorld();
-		
-		void WorldStep(float timeStep);
-
 	private:
 		struct WorldID_Impl;
-		std::unique_ptr<WorldID_Impl> m_worldId;
+		std::unique_ptr<WorldID_Impl> m_worldId = nullptr;
 
 		int subStepCount = 4;
-	};
 
-	class PhysicsBody
-	{
+		std::vector<std::shared_ptr<PhysicsBody>> m_physicBodies;
+
 	public:
-		PhysicsBody(PhysicsBodyType bodyType);
-		~PhysicsBody();
+		PhysicsWorld(const Math::Vector2D& gravity = { 0.0f, 9.8f });
+		~PhysicsWorld() = default;
+		
+		PhysicsWorld(const PhysicsWorld&) = delete;
+		PhysicsWorld& operator=(const PhysicsWorld&) = delete;
+		PhysicsWorld(PhysicsWorld&& other) noexcept;
+		PhysicsWorld& operator=(PhysicsWorld&& other) noexcept;
 
-	private:
-		struct BodyID_Impl;
-		std::unique_ptr<BodyID_Impl> m_bodyId;
+		PhysicsBody& CreateActor();
+
+		void WorldFixedUpdate(float timeStep) const;
+		WorldID_Impl& GetID() const;
 	};
 }

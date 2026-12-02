@@ -4,7 +4,22 @@ A 2D game engine written in C++ with SDL3.
 
 <!-- TODO: add one or two lines about what the engine does today (e.g. window, input, textures, actors) -->
 
-## 1. Installing Prerequisites (Once per Computer)
+## 1. Clone the Project
+
+Clone the repository from GitHub and enter the project directory:
+
+```bash
+git clone https://github.com/Rafael23415/2D-Game-Engine.git
+cd 2D-Game-Engine
+```
+
+In case of an update in the engine, inside your engine folder, enter this command:
+
+```bash
+git pull
+```
+
+## 2. Installing Prerequisites (Once per Computer)
 
 > **Important:** If you already installed vcpkg and created the VCPKG_ROOT environment variable, you can jump to topic 3.
 
@@ -28,7 +43,7 @@ git --version
 cmake --version
 ```
 
-## 2. Install vcpkg (Once per Computer)
+## 3. Install vcpkg (Once per Computer)
 
 ### Windows (PowerShell)
 
@@ -66,7 +81,7 @@ echo $VCPKG_ROOT
 
 Expected result: `/Users/<you>/vcpkg`
 
-## 3. Generate the Project and Build
+## 4. Generate the Project and Build
 
 ### Windows
 
@@ -88,7 +103,7 @@ cmake --preset xcode
 
 > **Note:** the first time you generate the project, vcpkg downloads and compiles SDL3, glad and glm. This can take several minutes.
 
-## 4. Run
+## 5. Run
 
 The build copies the `assets/` folder next to the executable, and the game loads its images with relative paths such as `assets/LonerA.bmp`. Run the executable from its own folder so those paths are found.
 
