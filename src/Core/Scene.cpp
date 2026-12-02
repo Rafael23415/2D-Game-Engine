@@ -55,7 +55,7 @@ namespace Engineering2D
 
             while (m_timePassed >= m_fixedTimeStep)
             {
-                for (auto it = m_actors.begin(); it != m_actors.end();)
+                for (auto it = m_actors.begin(); it != m_actors.end(); ++it)
                 {
                     (*it)->FixedUpdate(m_fixedTimeStep);
                 }
