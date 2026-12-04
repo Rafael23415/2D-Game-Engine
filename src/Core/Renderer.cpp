@@ -22,7 +22,7 @@ namespace Engineering2D
 	// Window implementation
 	// ---------------------------------------------------------
 
-	struct Renderer::Window_Impl
+	struct Renderer2D::Window_Impl
 	{
 		std::unique_ptr<SDL_Window, decltype(&SDL_DestroyWindow)> m_windowPtr;
 
@@ -51,7 +51,7 @@ namespace Engineering2D
 	// Context implementation
 	// ---------------------------------------------------------
 
-	struct Renderer::Context_Impl
+	struct Renderer2D::Context_Impl
 	{
 		std::unique_ptr<SDL_GLContext> m_contextPtr = nullptr;
 
@@ -78,7 +78,7 @@ namespace Engineering2D
 	// VBO implementation
 	// ---------------------------------------------------------
 	
-	class Renderer::VBO_Impl
+	class Renderer2D::VBO_Impl
 	{
 	public:
 		VBO_Impl(const int amount, const float vertices[])
@@ -109,7 +109,7 @@ namespace Engineering2D
 	// VAO implementation
 	// ---------------------------------------------------------
 	
-	class Renderer::VAO_Impl
+	class Renderer2D::VAO_Impl
 	{
 	public:
 		VAO_Impl()
@@ -153,7 +153,7 @@ namespace Engineering2D
 	// EBO implementation
 	// ---------------------------------------------------------
 
-	class Renderer::EBO_Impl
+	class Renderer2D::EBO_Impl
 	{
 	public:
 		EBO_Impl(const int amount, const unsigned int indices[])
@@ -183,7 +183,7 @@ namespace Engineering2D
 	// Shader Program implementation
 	// ---------------------------------------------------------
 	
-	class Renderer::ShaderProgram_Impl
+	class Renderer2D::ShaderProgram_Impl
 	{
 	public:
 		ShaderProgram_Impl()
@@ -317,7 +317,7 @@ namespace Engineering2D
 	// Renderer
 	// ---------------------------------------------------------
 
-	Renderer::Renderer(const char* title, Vector2DInt windowSize)
+	Renderer2D::Renderer2D(const char* title, Vector2DInt windowSize)
 	{
 		if (!SDL_Init(SDL_INIT_VIDEO)) {
 			throw std::runtime_error(std::string("SDL_Init failed: ") + SDL_GetError());
@@ -387,17 +387,16 @@ namespace Engineering2D
 		m_vao->VertexAttributePointer(0, vertexPositionSize, sizeof(vertices) / vertexAmount, 0);
 		m_vao->VertexAttributePointer(1, vertexTextureCoordsSize, sizeof(vertices) / vertexAmount, vertexPositionSize);
 		
+		texOffsetLoc = m_shaderProgram->GetUniformLocation("textureOffset");
+		frameSizeLoc = m_shaderProgram->GetUniformLocation("frameSize");
 		transLoc = m_shaderProgram->GetUniformLocation("transform");
-		tilingLoc = m_shaderProgram->GetUniformLocation("tiling");
-		texSizeLoc = m_shaderProgram->GetUniformLocation("textureSize");
-		frameLoc = m_shaderProgram->GetUniformLocation("frame");
 		texLoc = m_shaderProgram->GetUniformLocation("m_texture");
 		
 		// Unbind VAO
 		m_vao->Unbind();
 	}
 	
-	Renderer::~Renderer()
+	Renderer2D::~Renderer2D()
 	{
 		m_vao.reset();
 		m_vbo.reset();
@@ -411,13 +410,13 @@ namespace Engineering2D
 		SDL_Quit();
 	}
 
-	void Renderer::ClearContext() const
+	void Renderer2D::ClearContext() const
 	{
 		glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT);
 	}
 	
-	void Renderer::Render(const Transform& transform, const Texture* texture, const int& frameToRender) const
+	void Renderer2D::Render(const Transform& transform, const Texture* texture, const int& frameToRender) const
 	{
 		if (auto error = glGetError())
 		{
@@ -428,17 +427,24 @@ namespace Engineering2D
 		SDL_GetWindowSize(SDL_GL_GetCurrentWindow(), &windowSize.x, &windowSize.y);
 		
 		auto vertexTransform = glm::mat4(1.0f);
-		// 1 m = 32 pixels
+		
 		vertexTransform = glm::ortho(-(windowSize.x / 2.0f), windowSize.x / 2.0f, -(windowSize.y / 2.0f), windowSize.y / 2.0f);
 		vertexTransform = glm::translate(vertexTransform, glm::vec3(transform.position.x, transform.position.y, 1.0f));
 		vertexTransform = glm::rotate(vertexTransform, glm::radians(transform.rotation), glm::vec3(0.0f, 0.0f, 1.0f));
 		vertexTransform = glm::scale(vertexTransform, glm::vec3(transform.scale.x * texture->GetFrameSize().x, transform.scale.y * texture->GetFrameSize().y, 1.0f));
 		
-		glUniformMatrix4fv(transLoc, 1, GL_FALSE, glm::value_ptr(vertexTransform));
-		glUniform2f(tilingLoc, texture->GetTiling().x, texture->GetTiling().y);
+		Vector2D tiling { static_cast<float>(texture->GetTiling().x), static_cast<float>(texture->GetTiling().y) };
+		Vector2D frameSize = 1.0f / tiling;
 		
-		glUniform2f(texSizeLoc, texture->GetTextureSize().x, texture->GetTextureSize().y);
-		glUniform1i(frameLoc, frameToRender);
+		int cols = texture->GetTiling().x;
+		float column = static_cast<float>(frameToRender % cols);
+		float row = static_cast<float>(frameToRender / cols);
+		
+		Vector2D textureOffset { frameSize.x * column, 1 - frameSize.y * (row + 1) };
+		
+		glUniform2f(texOffsetLoc, textureOffset.x, textureOffset.y);
+		glUniform2f(frameSizeLoc, frameSize.x, frameSize.y);
+		glUniformMatrix4fv(transLoc, 1, GL_FALSE, glm::value_ptr(vertexTransform));
 		
 		glActiveTexture(GL_TEXTURE0);
 		glBindTexture(GL_TEXTURE_2D, texture->GetTextureID());
@@ -448,7 +454,7 @@ namespace Engineering2D
 		m_vao->Unbind();
 	}
 	
-	void Renderer::SwapWindow() const
+	void Renderer2D::SwapWindow() const
 	{
 		if(m_window)
 		{

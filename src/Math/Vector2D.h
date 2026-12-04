@@ -58,6 +58,10 @@ namespace Engineering2D::Math
     
     Vector2D operator*(const Vector2D& v, float s);
     
+    Vector2D operator/(const Vector2D& v, float s);
+    
+    Vector2D operator/(float s, const Vector2D& v);
+    
     bool operator==(const Vector2D& a, const Vector2D& b);
     
     bool operator!=(const Vector2D& a, const Vector2D& b);

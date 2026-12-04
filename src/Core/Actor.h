@@ -17,13 +17,12 @@ namespace Engineering2D
         Actor(std::string name, Math::Transform transform);
         Actor(std::string name, Math::Vector2D position = Math::Vector2D::zero(), float rotation = 0.0f, Math::Vector2D scale = Math::Vector2D::one());
         virtual ~Actor();
-
+        
         Actor(const Actor& actor) = delete;
         Actor& operator=(const Actor& actor) = delete;
 
         Actor(Actor&& actor) noexcept;
         Actor& operator=(Actor&& actor) noexcept;
-
         
         const Math::Transform& GetTransform() const;
         const Texture* GetTexture() const;

@@ -40,27 +40,13 @@ namespace Engineering2D
             return ref;
         }
         
-        template<typename T, typename... Args>
-        requires std::derived_from<T, Actor>
-        T& CreateActorWithTexture(const std::string& texturePath, const Math::Vector2DInt tiling, Args&&... args)
-        {
-            auto a = std::make_unique<T>(std::forward<Args>(args)...);
-            T& ref = *a;
-            m_actors.push_back(std::move(a));
-            
-            ref.SetTexture(CreateTexture(texturePath.c_str(), tiling));
-            ref.Start();
-            
-            return ref;
-        }
-        
         std::shared_ptr<Texture> CreateTexture(const char* filePath, Math::Vector2DInt tilling) const;
 
         bool IsRunning() const;
         
     private:
         //std::unique_ptr<PhysicsWorld> m_physicsWorld;
-        std::unique_ptr<Renderer> m_renderer;
+        std::unique_ptr<Renderer2D> m_renderer;
         std::unique_ptr<InputManager> m_inputManager;
         std::unique_ptr<TextureManager> m_textureManager;
         

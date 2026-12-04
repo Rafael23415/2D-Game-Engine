@@ -88,6 +88,24 @@ namespace Engineering2D::Math
         return c;
     }
 
+    Vector2D operator/(const Vector2D& v, float s)
+    {
+        Vector2D c = v;
+        c.x /= s;
+        c.y /= s;
+
+        return c;
+    }
+
+    Vector2D operator/(float s, const Vector2D& v)
+    {
+        Vector2D c = v;
+        c.x = s / c.x;
+        c.y = s / c.y;
+
+        return c;
+    }
+    
     bool operator==(const Vector2D& a, const Vector2D& b)
     {
         return a.x == b.x && a.y == b.y;

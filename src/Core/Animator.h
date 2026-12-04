@@ -21,9 +21,9 @@ namespace Engineering2D
     class Animator
     {
     public:
-        Animator(const std::weak_ptr<Texture>& texture);
+        Animator() = default;
         ~Animator() = default;
-        
+
         Animator(const Animator& anim) = delete;
         Animator& operator=(const Animator& anim) = delete;
         Animator(Animator&& anim) noexcept;
@@ -36,8 +36,6 @@ namespace Engineering2D
         void Update(float deltaTime);
 
     private:
-        std::weak_ptr<Texture> m_texture;
-        
         float m_timePassed = 0;
         int m_currentFrame = 0;
         int m_currentAnimationIndex = 0;

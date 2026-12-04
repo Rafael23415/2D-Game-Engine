@@ -19,7 +19,7 @@ namespace Engineering2D
 	public:
 		PhysicsWorld(const Math::Vector2D& gravity = { 0.0f, 9.8f });
 		~PhysicsWorld() = default;
-		
+		// 1 m = 32 pixels
 		PhysicsWorld(const PhysicsWorld&) = delete;
 		PhysicsWorld& operator=(const PhysicsWorld&) = delete;
 		PhysicsWorld(PhysicsWorld&& other) noexcept;

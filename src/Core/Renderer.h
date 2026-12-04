@@ -14,12 +14,25 @@ namespace Engineering2D
 	class Renderer
 	{
 	public:
-		Renderer(const char* title, Math::Vector2DInt windowSize);
-		~Renderer();
+		virtual ~Renderer() = default;
 		
-		void ClearContext() const;
-		void Render(const Math::Transform& transform, const Texture* texture, const int& frameToRender) const;
-		void SwapWindow() const;
+		virtual void ClearContext() const = 0;
+		virtual void Render(const Math::Transform& transform, const Texture* texture, const int& frameToRender) const = 0;
+		virtual void SwapWindow() const = 0;
+	};
+	
+	/**
+	 * 
+	 */
+	class Renderer2D : public Renderer
+	{
+	public:
+		Renderer2D(const char* title, Math::Vector2DInt windowSize);
+		~Renderer2D() override;
+		
+		void ClearContext() const override;
+		void Render(const Math::Transform& transform, const Texture* texture, const int& frameToRender) const override;
+		void SwapWindow() const override;
 		
 	private:
 		struct Window_Impl;
@@ -38,10 +51,9 @@ namespace Engineering2D
 		std::unique_ptr<EBO_Impl> m_ebo;
 		std::unique_ptr<ShaderProgram_Impl> m_shaderProgram;
 		
+		int texOffsetLoc;
+		int frameSizeLoc;
 		int transLoc;
 		int texLoc;
-		int tilingLoc;
-		int texSizeLoc;
-		int frameLoc;
 	};
 }

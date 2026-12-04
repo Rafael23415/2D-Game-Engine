@@ -19,7 +19,7 @@ namespace Engineering2D
         
         m_isRunning = true;
 
-        m_renderer = std::make_unique<Renderer>(name, windowSize);
+        m_renderer = std::make_unique<Renderer2D>(name, windowSize);
         m_inputManager = std::make_unique<InputManager>();
         m_textureManager = std::make_unique<TextureManager>();
 

@@ -37,20 +37,14 @@ namespace Engineering2D
     // Animator
     // ---------------------------------------------------------
 
-    Animator::Animator(const std::weak_ptr<Texture>& texture) : m_texture(texture)
-    {
-    }
-
     Animator::Animator(Animator&& anim) noexcept
     {
-        m_texture = std::move(anim.m_texture);
         m_animations = anim.m_animations;
         m_currentAnimation = m_animations.begin()->second;
     }
 
     Animator& Animator::operator=(Animator&& anim) noexcept
     {
-        m_texture = std::move(anim.m_texture);
         m_animations = anim.m_animations;
         m_currentAnimation = m_animations.begin()->second;
 
@@ -59,15 +53,6 @@ namespace Engineering2D
 
     void Animator::CreateAnimation(const std::string& name, const std::vector<int>& animation, float speed)
     {
-        for (auto frame : animation)
-        {
-            if (frame >= m_texture.lock()->GetTiling().x * m_texture.lock()->GetTiling().y || frame < 0)
-            {
-                Debug::LogWarning("Frame number in '", name, "' animation is out of bounds: ", frame);
-                break;
-            }
-        }
-        
         m_animations[name] = std::make_shared<Animation>(animation, speed);
         
         if (m_currentAnimation.lock() == nullptr)
@@ -96,7 +81,7 @@ namespace Engineering2D
     {
         return m_currentFrame;
     }
-    
+
     void Animator::Update(float deltaTime)
     {
         if (m_currentAnimation.lock() != nullptr)

@@ -21,7 +21,7 @@ namespace Engineering2D
 
     Actor::~Actor()
     {
-        Debug::Log("Destroyed actor");
+        Debug::Log("Destroyed ", m_name);
     }
 
     Actor::Actor(Actor&& actor) noexcept
@@ -123,7 +123,7 @@ namespace Engineering2D
     {
         if (!m_animator)
         {
-            m_animator = std::make_unique<Animator>(m_texture);
+            m_animator = std::make_unique<Animator>();
         }
         
         m_animator->CreateAnimation(name, animation, speed);
