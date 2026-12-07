@@ -46,7 +46,6 @@ namespace Engineering2D
         bool IsRunning() const;
         
     private:
-        //std::unique_ptr<PhysicsWorld> m_physicsWorld;
         std::unique_ptr<Renderer2D> m_renderer;
         std::unique_ptr<PhysicsWorld> m_physicsWorld;
         std::unique_ptr<InputManager> m_inputManager;

@@ -37,6 +37,7 @@ namespace Engineering2D
         m_active = actor.m_active;
         m_waitingDestroy = actor.m_waitingDestroy;
         m_attributes = actor.m_attributes;
+        m_body = std::move(actor.m_body);
         
         Debug::Log("Created an Actor from another actor");
     }
@@ -50,6 +51,7 @@ namespace Engineering2D
         m_active = actor.m_active;
         m_waitingDestroy = actor.m_waitingDestroy;
         m_attributes = actor.m_attributes;
+        m_body = std::move(actor.m_body);
         
         return *this;
     }
@@ -94,9 +96,9 @@ namespace Engineering2D
         m_texture = texture;
     }
 
-    void Actor::SetPhysicsBody(const PhysicsBody& body)
+    void Actor::SetPhysicsBody(const std::shared_ptr<PhysicsBody> body)
     {
-        m_body = std::make_unique<PhysicsBody>(body);
+        m_body = body;
     }
 
     void Actor::Update(float deltaTime)
@@ -105,6 +107,12 @@ namespace Engineering2D
         {
             m_animator->Update(deltaTime);
         }
+    }
+
+    void Actor::FixedUpdate(float timeStep)
+    {
+        m_transform.position = 
+        m_transform.rotation = m_body.lock().get
     }
     
     void Actor::Destroy()

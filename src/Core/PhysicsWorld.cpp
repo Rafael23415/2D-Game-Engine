@@ -50,7 +50,7 @@ namespace Engineering2D
 		return *this;
 	}
 
-	PhysicsBody& PhysicsWorld::CreateBody(const PhysicsAttributes& attributes)
+	std::shared_ptr<PhysicsBody> PhysicsWorld::CreateBody(const PhysicsAttributes& attributes)
 	{
 		b2BodyDef bodyDef = b2DefaultBodyDef();
 		bodyDef.type = static_cast<b2BodyType>(attributes.type);
@@ -69,7 +69,7 @@ namespace Engineering2D
 		if (!b2Body_IsValid(b2LoadBodyId(body.GetID())))
 		{
 			Debug::LogError("Failed to create a physics body");
-			return body;
+			return nullptr;
 		}
 		
 		b2SurfaceMaterial material = b2DefaultSurfaceMaterial();
@@ -89,12 +89,12 @@ namespace Engineering2D
 		if (!b2Shape_IsValid(shapeId))
 		{
 			Debug::LogError("Failed to create a physics shape");
-			return body;
+			return nullptr;
 		}
 		
-		m_bodies.push_back(std::make_unique<PhysicsBody>(body));
+		m_bodies.push_back(std::make_shared<PhysicsBody>(body));
 
-		return body;
+		return m_bodies.back();
 	}
 
 	void PhysicsWorld::WorldFixedUpdate(float timeStep) const

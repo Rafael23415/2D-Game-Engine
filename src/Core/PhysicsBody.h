@@ -1,7 +1,6 @@
 #pragma once
 
 #include <cstdint>
-#include <memory>
 
 #include "Transform.h"
 #include "Vector2D.h"
@@ -44,7 +43,8 @@ namespace Engineering2D
 	public:
 		PhysicsBody(uint64_t id);
 		~PhysicsBody() = default;
-		
+
+		const Transform& GetTransform() const;
 		const uint64_t GetID() const;
 		
 	private:

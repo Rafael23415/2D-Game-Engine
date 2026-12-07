@@ -23,7 +23,7 @@ namespace Engineering2D
 		PhysicsWorld(PhysicsWorld&& other) noexcept;
 		PhysicsWorld& operator=(PhysicsWorld&& other) noexcept;
 
-		PhysicsBody& CreateBody(const PhysicsAttributes& attributes);
+		std::shared_ptr<PhysicsBody> CreateBody(const PhysicsAttributes& attributes);
 
 		void WorldFixedUpdate(float timeStep) const;
 
@@ -31,6 +31,6 @@ namespace Engineering2D
 		uint32_t m_id = 0;
 		int m_subStepCount = 4;
 		
-		std::vector<std::unique_ptr<PhysicsBody>> m_bodies;
+		std::vector<std::shared_ptr<PhysicsBody>> m_bodies;
 	};
 }

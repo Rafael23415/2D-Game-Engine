@@ -32,11 +32,11 @@ namespace Engineering2D
         void SetRotation(const float& rotation);
         void SetScale(const Math::Vector2D& scale);
         void SetTexture(const std::shared_ptr<Texture>& texture);
-        void SetPhysicsBody(const PhysicsBody& body);
+        void SetPhysicsBody(const std::shared_ptr<PhysicsBody> body);
         
         virtual void Start() = 0;
         virtual void Update(float deltaTime);
-        virtual void FixedUpdate(float timeStep) = 0;
+        virtual void FixedUpdate(float timeStep);
         virtual void Destroy();
         
         virtual void SetActive(bool active);
@@ -53,7 +53,7 @@ namespace Engineering2D
         Math::Transform m_transform;
         std::weak_ptr<Texture> m_texture;
         std::unique_ptr<Animator> m_animator;
-        std::unique_ptr<PhysicsBody> m_body;
+        std::weak_ptr<PhysicsBody> m_body;
         
         bool m_active = true;
         bool m_waitingDestroy = false;
