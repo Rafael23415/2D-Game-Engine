@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
 
 #include "Transform.h"
 #include "Vector2D.h"
@@ -47,6 +48,6 @@ namespace Engineering2D
 		const uint64_t GetID() const;
 		
 	private:
-		uint64_t m_id;
+		uint64_t m_id = 0;
 	};
 }

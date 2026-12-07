@@ -36,8 +36,8 @@ namespace Engineering2D
             m_actors.push_back(std::move(a));
             
             ref.Start();
-            m_physicsWorld->CreateBody(ref.GetAttributes());
-            
+            ref.SetPhysicsBody(m_physicsWorld->CreateBody(ref.GetAttributes()));
+
             return ref;
         }
         

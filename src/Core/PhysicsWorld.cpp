@@ -50,7 +50,7 @@ namespace Engineering2D
 		return *this;
 	}
 
-	void PhysicsWorld::CreateBody(const PhysicsAttributes& attributes)
+	PhysicsBody& PhysicsWorld::CreateBody(const PhysicsAttributes& attributes)
 	{
 		b2BodyDef bodyDef = b2DefaultBodyDef();
 		bodyDef.type = static_cast<b2BodyType>(attributes.type);
@@ -64,12 +64,12 @@ namespace Engineering2D
 		bodyDef.motionLocks.linearX = attributes.lockVelocityX;
 		bodyDef.motionLocks.linearY = attributes.lockVelocityY;
 		
-		PhysicsBody body = b2StoreBodyId(b2CreateBody(ID, &bodyDef));
+		PhysicsBody body { b2StoreBodyId(b2CreateBody(ID, &bodyDef)) };
 		
 		if (!b2Body_IsValid(b2LoadBodyId(body.GetID())))
 		{
 			Debug::LogError("Failed to create a physics body");
-			return;
+			return body;
 		}
 		
 		b2SurfaceMaterial material = b2DefaultSurfaceMaterial();
@@ -89,10 +89,12 @@ namespace Engineering2D
 		if (!b2Shape_IsValid(shapeId))
 		{
 			Debug::LogError("Failed to create a physics shape");
-			return;
+			return body;
 		}
 		
 		m_bodies.push_back(std::make_unique<PhysicsBody>(body));
+
+		return body;
 	}
 
 	void PhysicsWorld::WorldFixedUpdate(float timeStep) const

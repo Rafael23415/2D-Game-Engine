@@ -94,6 +94,11 @@ namespace Engineering2D
         m_texture = texture;
     }
 
+    void Actor::SetPhysicsBody(const PhysicsBody& body)
+    {
+        m_body = std::make_unique<PhysicsBody>(body);
+    }
+
     void Actor::Update(float deltaTime)
     {
         if (m_animator)

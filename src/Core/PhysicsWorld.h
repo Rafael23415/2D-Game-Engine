@@ -5,6 +5,7 @@
 
 #include "Vector2D.h"
 #include "PhysicsBody.h"
+#include "Actor.h"
 
 namespace Engineering2D
 {
@@ -22,12 +23,12 @@ namespace Engineering2D
 		PhysicsWorld(PhysicsWorld&& other) noexcept;
 		PhysicsWorld& operator=(PhysicsWorld&& other) noexcept;
 
-		void CreateBody(const PhysicsAttributes& attributes);
+		PhysicsBody& CreateBody(const PhysicsAttributes& attributes);
 
 		void WorldFixedUpdate(float timeStep) const;
 
 	private:
-		uint32_t m_id;
+		uint32_t m_id = 0;
 		int m_subStepCount = 4;
 		
 		std::vector<std::unique_ptr<PhysicsBody>> m_bodies;
