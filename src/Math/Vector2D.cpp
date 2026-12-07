@@ -87,6 +87,11 @@ namespace Engineering2D::Math
 
         return c;
     }
+    
+    Vector2D operator*(float s, const Vector2D& v)
+    {
+        return v * s;
+    }
 
     Vector2D operator/(const Vector2D& v, float s)
     {

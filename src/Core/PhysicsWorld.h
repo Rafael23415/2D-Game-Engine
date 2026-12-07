@@ -8,16 +8,13 @@
 
 namespace Engineering2D
 {
+	/**
+	 * 
+	 */
 	class PhysicsWorld
 	{
-	private:
-		struct WorldID_Impl;
-		std::unique_ptr<WorldID_Impl> m_worldId = nullptr;
-
-		int subStepCount = 4;
-
 	public:
-		PhysicsWorld(const Math::Vector2D& gravity = { 0.0f, 9.8f });
+		PhysicsWorld(const Math::Vector2D& gravity = { 0.0f, -9.8f });
 		~PhysicsWorld() = default;
 		// 1 m = 32 pixels
 		PhysicsWorld(const PhysicsWorld&) = delete;
@@ -25,8 +22,14 @@ namespace Engineering2D
 		PhysicsWorld(PhysicsWorld&& other) noexcept;
 		PhysicsWorld& operator=(PhysicsWorld&& other) noexcept;
 
-		void CreateBody(PhysicsAttributes& attributes);
+		void CreateBody(const PhysicsAttributes& attributes);
 
 		void WorldFixedUpdate(float timeStep) const;
+
+	private:
+		uint32_t m_id;
+		int m_subStepCount = 4;
+		
+		std::vector<std::unique_ptr<PhysicsBody>> m_bodies;
 	};
 }

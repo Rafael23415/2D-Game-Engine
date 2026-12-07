@@ -20,6 +20,7 @@ namespace Engineering2D
         m_isRunning = true;
 
         m_renderer = std::make_unique<Renderer2D>(name, windowSize);
+        m_physicsWorld = std::make_unique<PhysicsWorld>();
         m_inputManager = std::make_unique<InputManager>();
         m_textureManager = std::make_unique<TextureManager>();
 
@@ -59,6 +60,8 @@ namespace Engineering2D
                 {
                     (*it)->FixedUpdate(m_fixedTimeStep);
                 }
+                
+                m_physicsWorld->WorldFixedUpdate(m_fixedTimeStep);
                 m_timePassed -= m_fixedTimeStep;
             }
             

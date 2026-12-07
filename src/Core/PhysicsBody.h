@@ -29,6 +29,9 @@ namespace Engineering2D
 		float bounciness { 0.2f };
 		bool isBullet { false };
 		bool isEnabled { true };
+		bool lockRotation { true };
+		bool lockVelocityX { false };
+		bool lockVelocityY { false };
 		float mass { 1.0f };
 		uint16_t filterCategory { 0 };
 		uint16_t filterMask { 0 };
@@ -38,7 +41,12 @@ namespace Engineering2D
 	class PhysicsBody
 	{
 	public:
-		PhysicsBody() = default;
+		PhysicsBody(uint64_t id);
 		~PhysicsBody() = default;
+		
+		const uint64_t GetID() const;
+		
+	private:
+		uint64_t m_id;
 	};
 }

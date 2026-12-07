@@ -7,26 +7,26 @@
 #include "TextureManager.h"
 #include "Transform.h"
 #include "Animator.h"
-#include "PhysicsWorld.h"
+#include "PhysicsBody.h"
 
 namespace Engineering2D
 {
     class Actor
     {
     public:
-        Actor(std::string name, Math::Transform transform);
-        Actor(std::string name, Math::Vector2D position = Math::Vector2D::zero(), float rotation = 0.0f, Math::Vector2D scale = Math::Vector2D::one());
+        Actor(const std::string& name, const Math::Transform& transform);
+        Actor(const std::string& name, const Math::Vector2D& position = Math::Vector2D::zero(), float rotation = 0.0f, const Math::Vector2D& scale = Math::Vector2D::one());
         virtual ~Actor();
         
         Actor(const Actor& actor) = delete;
         Actor& operator=(const Actor& actor) = delete;
-
         Actor(Actor&& actor) noexcept;
         Actor& operator=(Actor&& actor) noexcept;
         
         const Math::Transform& GetTransform() const;
         const Texture* GetTexture() const;
         const Animator* GetAnimator() const;
+        const PhysicsAttributes& GetAttributes() const;
         
         void SetPosition(const Math::Vector2D& position);
         void SetRotation(const float& rotation);
@@ -55,5 +55,7 @@ namespace Engineering2D
         
         bool m_active = true;
         bool m_waitingDestroy = false;
+        
+        PhysicsAttributes m_attributes;
     };
 }

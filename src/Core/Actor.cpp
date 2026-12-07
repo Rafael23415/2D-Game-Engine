@@ -5,33 +5,39 @@ namespace Engineering2D
 {
     using namespace Math;
 
-    Actor::Actor(std::string name, Transform transform) : m_name(name), m_transform(transform), m_active(true)
+    Actor::Actor(const std::string& name, const Transform& transform) : m_name(name), m_transform(transform), m_active(true)
     {
+        m_attributes.transform = m_transform;
+        
         Debug::Log("Created actor: ", name);
     }
     
-    Actor::Actor(std::string name, Vector2D position, float rotation, Vector2D scale) : m_name(name), m_active(true)
+    Actor::Actor(const std::string& name, const Vector2D& position, float rotation, const Vector2D& scale) : m_name(name), m_active(true)
     {
         m_transform.position = position;
         m_transform.rotation = rotation;
         m_transform.scale = scale;
         
+        m_attributes.transform = m_transform;
+        
         Debug::Log("Created actor: ", name);
     }
-
+    
     Actor::~Actor()
     {
-        Debug::Log("Destroyed ", m_name);
+        Debug::Log("Destroyed actor: ", m_name);
     }
 
     Actor::Actor(Actor&& actor) noexcept
     {
         m_name = actor.m_name;
         m_transform = actor.m_transform;
-        m_texture = actor.m_texture;
+        m_texture = std::move(actor.m_texture);
+        m_animator = std::move(actor.m_animator);
         m_active = actor.m_active;
         m_waitingDestroy = actor.m_waitingDestroy;
-
+        m_attributes = actor.m_attributes;
+        
         Debug::Log("Created an Actor from another actor");
     }
 
@@ -39,9 +45,11 @@ namespace Engineering2D
     {
         m_name = actor.m_name;
         m_transform = actor.m_transform;
-        m_texture = actor.m_texture;
+        m_texture = std::move(actor.m_texture);
+        m_animator = std::move(actor.m_animator);
         m_active = actor.m_active;
         m_waitingDestroy = actor.m_waitingDestroy;
+        m_attributes = actor.m_attributes;
         
         return *this;
     }
@@ -59,6 +67,11 @@ namespace Engineering2D
     const Animator* Actor::GetAnimator() const
     {
         return m_animator.get();
+    }
+
+    const PhysicsAttributes& Actor::GetAttributes() const
+    {
+        return m_attributes;
     }
 
     void Actor::SetPosition(const Vector2D& position)
@@ -88,7 +101,7 @@ namespace Engineering2D
             m_animator->Update(deltaTime);
         }
     }
-
+    
     void Actor::Destroy()
     {
         m_waitingDestroy = true;

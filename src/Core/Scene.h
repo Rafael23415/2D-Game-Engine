@@ -5,7 +5,7 @@
 #include <concepts>
 #include <utility>
 
-//#include "PhysicsWorld.h"
+#include "PhysicsWorld.h"
 #include "Renderer.h"
 #include "InputManager.h"
 #include "TextureManager.h"
@@ -36,6 +36,7 @@ namespace Engineering2D
             m_actors.push_back(std::move(a));
             
             ref.Start();
+            m_physicsWorld->CreateBody(ref.GetAttributes());
             
             return ref;
         }
@@ -47,6 +48,7 @@ namespace Engineering2D
     private:
         //std::unique_ptr<PhysicsWorld> m_physicsWorld;
         std::unique_ptr<Renderer2D> m_renderer;
+        std::unique_ptr<PhysicsWorld> m_physicsWorld;
         std::unique_ptr<InputManager> m_inputManager;
         std::unique_ptr<TextureManager> m_textureManager;
         

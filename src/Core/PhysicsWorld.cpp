@@ -6,59 +6,51 @@
 
 namespace Engineering2D
 {
+	#define ID (b2LoadWorldId(m_id))
+	
 	using namespace Math;
-
-	// ---------------------------------------------------------
-	// Physics World implementation
-	// ---------------------------------------------------------
-
-	struct PhysicsWorld::WorldID_Impl
-	{
-		b2WorldId m_id = b2_nullWorldId;
-
-		WorldID_Impl(const b2WorldId& id) : m_id(id)
-		{
-		}
-
-		~WorldID_Impl()
-		{
-			if(b2World_IsValid(m_id))
-			{
-				b2DestroyWorld(m_id);
-			}
-		}
-	};
-
-	// ---------------------------------------------------------
-	// Physics World
-	// ---------------------------------------------------------
 
 	PhysicsWorld::PhysicsWorld(const Vector2D& gravity)
 	{
 		b2WorldDef worldDef = b2DefaultWorldDef();
 		worldDef.gravity = { gravity.x, gravity.y };
-		m_worldId = std::make_unique<WorldID_Impl>(b2CreateWorld(&worldDef));
+		
+		m_id = b2StoreWorldId(b2CreateWorld(&worldDef));
 	}
-
+	
 	PhysicsWorld::PhysicsWorld(PhysicsWorld&& other) noexcept
 	{
-		m_worldId = std::move(other.m_worldId);
+		if (this != &other)
+		{
+			auto worldID = ID;
+			if (b2World_IsValid(worldID))
+			{
+				b2DestroyWorld(worldID);
+			}
+			
+			m_id = other.m_id;
+			other.m_id = 0;
+		}
 	}
 
 	PhysicsWorld& PhysicsWorld::operator=(PhysicsWorld&& other) noexcept
 	{
-		if (this != &other) {
-			if (b2World_IsValid(m_worldId->m_id))
+		if (this != &other)
+		{
+			auto worldID = ID;
+			if (b2World_IsValid(worldID))
 			{
-				b2DestroyWorld(m_worldId->m_id);
+				b2DestroyWorld(worldID);
 			}
-
-			m_worldId = std::move(other.m_worldId);
+			
+			m_id = other.m_id;
+			other.m_id = 0;
 		}
+		
 		return *this;
 	}
 
-	void PhysicsWorld::CreateBody(PhysicsAttributes& attributes)
+	void PhysicsWorld::CreateBody(const PhysicsAttributes& attributes)
 	{
 		b2BodyDef bodyDef = b2DefaultBodyDef();
 		bodyDef.type = static_cast<b2BodyType>(attributes.type);
@@ -68,10 +60,13 @@ namespace Engineering2D
 		bodyDef.gravityScale = attributes.gravityScale;
 		bodyDef.isBullet = attributes.isBullet;
 		bodyDef.isEnabled = attributes.isEnabled;
+		bodyDef.motionLocks.angularZ = attributes.lockRotation;
+		bodyDef.motionLocks.linearX = attributes.lockVelocityX;
+		bodyDef.motionLocks.linearY = attributes.lockVelocityY;
 		
-		b2BodyId body = b2CreateBody(m_worldId->m_id, &bodyDef);
+		PhysicsBody body = b2StoreBodyId(b2CreateBody(ID, &bodyDef));
 		
-		if (!b2Body_IsValid(body))
+		if (!b2Body_IsValid(b2LoadBodyId(body.GetID())))
 		{
 			Debug::LogError("Failed to create a physics body");
 			return;
@@ -89,17 +84,19 @@ namespace Engineering2D
 		shapeDef.filter.groupIndex = attributes.groupIndex;
 		
 		b2Polygon box = b2MakeBox(0.5f, 0.5f);
-		b2ShapeId shapeId = b2CreatePolygonShape(body, &shapeDef, &box);
+		b2ShapeId shapeId = b2CreatePolygonShape(b2LoadBodyId(body.GetID()), &shapeDef, &box);
 		
 		if (!b2Shape_IsValid(shapeId))
 		{
 			Debug::LogError("Failed to create a physics shape");
 			return;
 		}
+		
+		m_bodies.push_back(std::make_unique<PhysicsBody>(body));
 	}
 
 	void PhysicsWorld::WorldFixedUpdate(float timeStep) const
 	{
-		b2World_Step(m_worldId->m_id, timeStep, subStepCount);
+		b2World_Step(ID, timeStep, m_subStepCount);
 	}
 }
