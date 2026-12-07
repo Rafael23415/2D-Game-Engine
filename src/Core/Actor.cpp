@@ -111,8 +111,12 @@ namespace Engineering2D
 
     void Actor::FixedUpdate(float timeStep)
     {
-        m_transform.position = 
-        m_transform.rotation = m_body.lock().get
+        Vector2D position = m_body.lock()->GetTransform().position;
+        Vector2DInt frameSize = m_texture.lock()->GetFrameSize();
+        Vector2D floatFrameSize = Vector2D{ (float)frameSize.x, (float)frameSize.y };
+        
+        m_transform.position = position * floatFrameSize;
+        m_transform.rotation = m_body.lock()->GetTransform().rotation;
     }
     
     void Actor::Destroy()

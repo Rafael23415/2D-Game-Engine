@@ -13,11 +13,11 @@ namespace Engineering2D
 	const Transform& PhysicsBody::GetTransform() const
 	{
 		auto transform = b2Body_GetTransform(b2LoadBodyId(m_id));
-		const Transform bodyTransform { transform.p.x, transform.p.y, transform.q.c, transform.q.s };
+		const Transform bodyTransform { { transform.p.x, transform.p.y }, b2Rot_GetAngle({ transform.q.c, transform.q.s }) };
 
 		return bodyTransform;
 	}
-
+	
 	const uint64_t PhysicsBody::GetID() const
 	{
 		return m_id;

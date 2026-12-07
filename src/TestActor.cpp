@@ -18,7 +18,6 @@ void TestActor::Start()
 {
 	m_attributes.transform = m_transform;
 	m_attributes.type = Dynamic;
-	m_attributes.gravityScale = 0;
 	
 	CreateAnimation("idle", { 0 });
 	CreateAnimation("attack", { 0, 3, 6 }, 0.25f);
@@ -32,6 +31,7 @@ void TestActor::Update(float deltaTime)
 
 void TestActor::FixedUpdate(float timeStep)
 {
+	Actor::FixedUpdate(timeStep);
 }
 
 void TestActor::Destroy()
