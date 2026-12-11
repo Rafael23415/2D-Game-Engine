@@ -100,10 +100,5 @@ namespace Engineering2D
 	void PhysicsWorld::WorldFixedUpdate(float timeStep) const
 	{
 		b2World_Step(ID, timeStep, m_subStepCount);
-		
-		for (const auto& body : m_bodies)
-		{
-			Debug::Log(b2Body_GetPosition(b2LoadBodyId(body->GetID())).x, ", ", b2Body_GetPosition(b2LoadBodyId(body->GetID())).y);
-		}
 	}
 }

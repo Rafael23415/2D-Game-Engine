@@ -18,7 +18,6 @@ void Background::Start()
 
 void Background::Update(float deltaTime)
 {
-    Actor::Update(deltaTime);
 }
 
 void Background::FixedUpdate(float timeStep)

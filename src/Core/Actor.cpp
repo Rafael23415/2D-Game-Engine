@@ -71,11 +71,6 @@ namespace Engineering2D
         return m_animator.get();
     }
 
-    const PhysicsAttributes& Actor::GetAttributes() const
-    {
-        return m_attributes;
-    }
-
     void Actor::SetPosition(const Vector2D& position)
     {
         m_transform.position = position;
@@ -101,7 +96,30 @@ namespace Engineering2D
         m_body = body;
     }
 
-    void Actor::Update(float deltaTime)
+    const PhysicsAttributes& Actor::GetAttributes() const
+    {
+        return m_attributes;
+    }
+
+    void Actor::InternalFixedUpdate(float timeStep)
+    {
+        Vector2D position = m_body.lock()->GetTransform().position;
+
+        if(HasTexture())
+        {
+            Vector2DInt frameSize = m_texture.lock()->GetFrameSize();
+            Vector2D floatFrameSize = Vector2D{ (float)frameSize.x, (float)frameSize.y };
+            m_transform.position = position * floatFrameSize;
+        }
+        else
+        {
+            m_transform.position = position;
+        }
+
+        m_transform.rotation = m_body.lock()->GetTransform().rotation;
+    }
+
+    void Actor::InternalAnimationUpdate(float deltaTime)
     {
         if (m_animator)
         {
@@ -109,16 +127,6 @@ namespace Engineering2D
         }
     }
 
-    void Actor::FixedUpdate(float timeStep)
-    {
-        Vector2D position = m_body.lock()->GetTransform().position;
-        Vector2DInt frameSize = m_texture.lock()->GetFrameSize();
-        Vector2D floatFrameSize = Vector2D{ (float)frameSize.x, (float)frameSize.y };
-        
-        m_transform.position = position * floatFrameSize;
-        m_transform.rotation = m_body.lock()->GetTransform().rotation;
-    }
-    
     void Actor::Destroy()
     {
         m_waitingDestroy = true;

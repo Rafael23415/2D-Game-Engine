@@ -1,7 +1,5 @@
 #include "TestActor.h"
 
-#include <__msvc_ranges_to.hpp>
-
 #include "Debug.h"
 
 using namespace Math;
@@ -26,12 +24,10 @@ void TestActor::Start()
 
 void TestActor::Update(float deltaTime)
 {
-	Actor::Update(deltaTime);
 }
 
 void TestActor::FixedUpdate(float timeStep)
 {
-	Actor::FixedUpdate(timeStep);
 }
 
 void TestActor::Destroy()

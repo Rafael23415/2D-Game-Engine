@@ -24,8 +24,6 @@ namespace Engineering2D
         ~Scene() = default;
         
         void Start();
-        void Update();
-        void ShutDown();
 
         template<typename T, typename... Args>
         requires std::derived_from<T, Actor>
@@ -46,6 +44,9 @@ namespace Engineering2D
         bool IsRunning() const;
         
     private:
+        void Update();
+        void ShutDown();
+
         std::unique_ptr<Renderer2D> m_renderer;
         std::unique_ptr<PhysicsWorld> m_physicsWorld;
         std::unique_ptr<InputManager> m_inputManager;

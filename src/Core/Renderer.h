@@ -8,6 +8,64 @@
 
 namespace Engineering2D
 {
+	class VBO
+	{
+	public:
+		VBO(const int amount, const float vertices[]);
+		~VBO();
+
+	private:
+		unsigned int m_vbo = 0;
+	};
+
+	class VAO
+	{
+	public:
+		VAO();
+		~VAO();
+
+		void Bind() const;
+		void Unbind() const;
+
+		void VertexAttributePointer(const int index, const int size, const int stride, const int offset);
+
+	private:
+		unsigned int m_vao = 0;
+	};
+
+	enum ShaderType
+	{
+		Vertex_Shader,
+		Fragment_Shader
+	};
+
+	class EBO
+	{
+	public:
+		EBO(const int amount, const unsigned int indices[]);
+		~EBO();
+
+	private:
+		unsigned int m_ebo = 0;
+	};
+
+	class ShaderProgram
+	{
+	public:
+		ShaderProgram();
+		~ShaderProgram();
+		
+		void UseProgram() const;
+		int GetUniformLocation(const std::string& name) const;
+
+	private:
+		unsigned int m_shaderProgram = 0;
+
+		void GetShaderSource(const std::string& path, std::string& sourceCode);
+		unsigned int CompileShader(ShaderType type, const std::string& shaderSource);
+		void CreateShaderProgram(const std::string& vertexShaderSource, const std::string& fragmentShaderSource);
+	};
+
 	/**
 	 * 
 	 */
@@ -41,15 +99,10 @@ namespace Engineering2D
 		std::unique_ptr<Window_Impl> m_window;
 		std::unique_ptr<Context_Impl> m_context;
 		
-		class VBO_Impl;
-		class VAO_Impl;
-		class EBO_Impl;
-		class ShaderProgram_Impl;
-		
-		std::unique_ptr<VBO_Impl> m_vbo;
-		std::unique_ptr<VAO_Impl> m_vao;
-		std::unique_ptr<EBO_Impl> m_ebo;
-		std::unique_ptr<ShaderProgram_Impl> m_shaderProgram;
+		std::unique_ptr<VBO> m_vbo;
+		std::unique_ptr<VAO> m_vao;
+		std::unique_ptr<EBO> m_ebo;
+		std::unique_ptr<ShaderProgram> m_shaderProgram;
 		
 		int texOffsetLoc;
 		int frameSizeLoc;

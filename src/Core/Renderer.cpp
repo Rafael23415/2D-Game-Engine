@@ -16,8 +16,6 @@ namespace Engineering2D
 {
 	using namespace Math;
 	
-#pragma region PIMPL
-	
 	// ---------------------------------------------------------
 	// Window implementation
 	// ---------------------------------------------------------
@@ -75,243 +73,228 @@ namespace Engineering2D
 	};
 
 	// ---------------------------------------------------------
-	// VBO implementation
+	// VBO
 	// ---------------------------------------------------------
 	
-	class Renderer2D::VBO_Impl
+	VBO::VBO(const int amount, const float vertices[])
 	{
-	public:
-		VBO_Impl(const int amount, const float vertices[])
+		// GPU Buffer
+		glGenBuffers(1, &m_vbo);
+			
+		glBindBuffer(GL_ARRAY_BUFFER, m_vbo);
+			
+		if (auto error = glGetError())
 		{
-			// GPU Buffer
-			glGenBuffers(1, &m_vboImpl);
-			
-			glBindBuffer(GL_ARRAY_BUFFER, m_vboImpl);
-			
-			if (auto error = glGetError())
-			{
-				throw std::runtime_error(std::string("Failed to create VBO: ") + std::to_string(error));
-			}
-			
-			glBufferData(GL_ARRAY_BUFFER, sizeof(float) * amount, vertices, GL_STATIC_DRAW);
+			throw std::runtime_error(std::string("Failed to create VBO: ") + std::to_string(error));
 		}
+			
+		glBufferData(GL_ARRAY_BUFFER, sizeof(float) * amount, vertices, GL_STATIC_DRAW);
+	}
 		
-		~VBO_Impl()
-		{
-			glDeleteBuffers(1, &m_vboImpl);
-		}
-		
-	private:
-		unsigned int m_vboImpl = 0;
-	};
+	VBO::~VBO()
+	{
+		glDeleteBuffers(1, &m_vbo);
+	}
 	
 	// ---------------------------------------------------------
 	// VAO implementation
 	// ---------------------------------------------------------
 	
-	class Renderer2D::VAO_Impl
+	VAO::VAO()
 	{
-	public:
-		VAO_Impl()
-		{
-			// Vertex attributes
-			glGenVertexArrays(1, &m_vaoImpl);
+		// Vertex attributes
+		glGenVertexArrays(1, &m_vao);
 			
-			if (auto error = glGetError())
-			{
-				throw std::runtime_error(std::string("Failed to create VAO: ") + std::to_string(error));
-			}
-		}
-		
-		~VAO_Impl()
+		if (auto error = glGetError())
 		{
-			glDeleteVertexArrays(1, &m_vaoImpl);
+			throw std::runtime_error(std::string("Failed to create VAO: ") + std::to_string(error));
 		}
+	}
 		
-		void Bind() const
-		{
-			glBindVertexArray(m_vaoImpl);
-		}
+	VAO::~VAO()
+	{
+		glDeleteVertexArrays(1, &m_vao);
+	}
 		
-		void Unbind() const
-		{
-			glBindVertexArray(0);
-		}
+	void VAO::Bind() const
+	{
+		glBindVertexArray(m_vao);
+	}
 		
-		void VertexAttributePointer(const int index, const int size, const int stride, const int offset)
-		{
-			glEnableVertexAttribArray(index);
-			glVertexAttribPointer(index, size, GL_FLOAT, GL_FALSE,
-				stride, (void*)(offset * sizeof(float)));
-		}
+	void VAO::Unbind() const
+	{
+		glBindVertexArray(0);
+	}
 		
-	private:
-		unsigned int m_vaoImpl = 0;
-	};
+	void VAO::VertexAttributePointer(const int index, const int size, const int stride, const int offset)
+	{
+		glEnableVertexAttribArray(index);
+		glVertexAttribPointer(index, size, GL_FLOAT, GL_FALSE,
+			stride, (void*)(offset * sizeof(float)));
+	}
 	
 	// ---------------------------------------------------------
 	// EBO implementation
 	// ---------------------------------------------------------
 
-	class Renderer2D::EBO_Impl
+	EBO::EBO(const int amount, const unsigned int indices[])
 	{
-	public:
-		EBO_Impl(const int amount, const unsigned int indices[])
-		{
-			// Index Buffer
-			glGenBuffers(1, &m_eboImpl);
+		// Index Buffer
+		glGenBuffers(1, &m_ebo);
 
-			if (auto error = glGetError())
-			{
-				throw std::runtime_error(std::string("Failed to create EBO: ") + std::to_string(error));
-			}
-			
-			glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_eboImpl);
-			glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(float) * amount, indices, GL_STATIC_DRAW);
-		}
-		
-		~EBO_Impl()
+		if (auto error = glGetError())
 		{
-			glDeleteBuffers(1, &m_eboImpl);
+			throw std::runtime_error(std::string("Failed to create EBO: ") + std::to_string(error));
 		}
+			
+		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_ebo);
+		glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(float) * amount, indices, GL_STATIC_DRAW);
+	}
 		
-	private:
-		unsigned int m_eboImpl = 0;
-	};
+	EBO::~EBO()
+	{
+		glDeleteBuffers(1, &m_ebo);
+	}
 	
 	// ---------------------------------------------------------
 	// Shader Program implementation
 	// ---------------------------------------------------------
 	
-	class Renderer2D::ShaderProgram_Impl
+	ShaderProgram::ShaderProgram()
 	{
-	public:
-		ShaderProgram_Impl()
+		std::string vertexShaderSource;
+		std::string fragmentShaderSource;
+			
+		GetShaderSource("src/Shaders/Vertex.shader", vertexShaderSource);
+		GetShaderSource("src/Shaders/Fragment.shader", fragmentShaderSource);
+			
+		CreateShaderProgram(vertexShaderSource, fragmentShaderSource);
+			
+		if (auto error = glGetError())
 		{
-			std::string vertexShaderSource;
-			std::string fragmentShaderSource;
-			
-			GetShaderSource("src/Shaders/Vertex.shader", vertexShaderSource);
-			GetShaderSource("src/Shaders/Fragment.shader", fragmentShaderSource);
-			
-			CreateShaderProgram(vertexShaderSource, fragmentShaderSource);
-			
-			if (auto error = glGetError())
-			{
-				throw std::runtime_error(std::string("Failed to create Shader Program: ") + std::to_string(error));
-			}
+			throw std::runtime_error(std::string("Failed to create Shader Program: ") + std::to_string(error));
 		}
+	}
 		
-		~ShaderProgram_Impl()
-		{
-			glDeleteProgram(m_shaderProgramImpl);
-		}
+	ShaderProgram::~ShaderProgram()
+	{
+		glDeleteProgram(m_shaderProgram);
+	}
 		
-		void UseProgram() const
-		{
-			glUseProgram(m_shaderProgramImpl);
-		}
+	void ShaderProgram::UseProgram() const
+	{
+		glUseProgram(m_shaderProgram);
+	}
 		
-		int GetUniformLocation(const std::string& name) const
-		{
-			int location = glGetUniformLocation(m_shaderProgramImpl, name.c_str());
+	int ShaderProgram::GetUniformLocation(const std::string& name) const
+	{
+		int location = glGetUniformLocation(m_shaderProgram, name.c_str());
 			
-			if (location < 0)
-			{
-				Debug::LogError("SHADERS: Uniform location '", name, "' not found");
-			}
-			
-			return location;
-		}
-		
-	private:
-		unsigned int m_shaderProgramImpl = 0;
-		
-		void GetShaderSource(const std::string& path, std::string& sourceCode)
+		if (location < 0)
 		{
-			std::ifstream file(path.c_str());
+			Debug::LogError("SHADERS: Uniform location '", name, "' not found");
+		}
+			
+		return location;
+	}
+	
+	void ShaderProgram::GetShaderSource(const std::string& path, std::string& sourceCode)
+	{
+		std::ifstream file(path.c_str());
 
-			if (file.is_open())
-			{
-				std::string line;
-				while (std::getline(file, line))
-				{
-					sourceCode += line + "\n";
-				}
-				file.close();
-			}
-		}
-		
-		unsigned int CompileShader(GLenum type, const std::string& shaderSource)
+		if (file.is_open())
 		{
-			GLuint shader = glCreateShader(type);
-			const char* source = shaderSource.c_str();
-			glShaderSource(shader, 1, &source, NULL);
-			glCompileShader(shader);
-
-			GLint success;
-			char infoLog[512];
-		
-			glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
-			if (!success)
+			std::string line;
+			while (std::getline(file, line))
 			{
-				glGetShaderInfoLog(shader, 512, NULL, infoLog);
-				Debug::LogError("ERROR::SHADER::", (type == GL_VERTEX_SHADER ? "VERTEX" : "FRAGMENT"), "::COMPILATION_FAILED\n", infoLog);
-				glDeleteShader(shader);
-				return 0;
+				sourceCode += line + "\n";
 			}
+			file.close();
+		}
+	}
+		
+	unsigned int ShaderProgram::CompileShader(ShaderType type, const std::string& shaderSource)
+	{
+		GLenum shaderType;
 
-			return shader;
+		switch (type)
+		{
+		case Vertex_Shader:
+			shaderType = GL_VERTEX_SHADER;
+			break;
+		case Fragment_Shader:
+			shaderType = GL_FRAGMENT_SHADER;
+			break;
+		default:
+			Debug::LogWarning("Wrong shader type: ", type);
+			return 0;
 		}
 
-		void CreateShaderProgram(const std::string& vertexShaderSource, const std::string& fragmentShaderSource)
+		GLuint shader = glCreateShader(shaderType);
+		const char* source = shaderSource.c_str();
+		glShaderSource(shader, 1, &source, NULL);
+		glCompileShader(shader);
+		
+		GLint success;
+		char infoLog[512];
+		
+		glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
+		if (!success)
 		{
-			/*
-			 * Shader called for every vertex.
-			 * Tells OpenGL where the vertex will be, it's color and the texture coordinates.
-			 */
-			GLuint vertexShader = CompileShader(GL_VERTEX_SHADER, vertexShaderSource);
-		
-			/*
-			 * Called for each pixel that's inside the triangle, filling it.
-			 * Decides the color of the pixel.
-			 */
-			GLuint fragmentShader = CompileShader(GL_FRAGMENT_SHADER, fragmentShaderSource);
-		
-			if (!vertexShader || !fragmentShader)
-			{
-				glDeleteShader(vertexShader);
-				glDeleteShader(fragmentShader);
-				
-				throw std::runtime_error("Failed creating shaders!");
-			}
+			glGetShaderInfoLog(shader, 512, NULL, infoLog);
+			Debug::LogError("ERROR::SHADER::", (type == GL_VERTEX_SHADER ? "VERTEX" : "FRAGMENT"), "::COMPILATION_FAILED\n", infoLog);
+			glDeleteShader(shader);
+			return 0;
+		}
 
-			// Create program
-			m_shaderProgramImpl = glCreateProgram();
-			
-			// Attach shaders and link
-			glAttachShader(m_shaderProgramImpl, vertexShader);
-			glAttachShader(m_shaderProgramImpl, fragmentShader);
-			glLinkProgram(m_shaderProgramImpl);
-			
-			// Clean up individual shaders
+		return shader;
+	}
+
+	void ShaderProgram::CreateShaderProgram(const std::string& vertexShaderSource, const std::string& fragmentShaderSource)
+	{
+		/*
+		* Shader called for every vertex.
+		* Tells OpenGL where the vertex will be, it's color and the texture coordinates.
+		*/
+		GLuint vertexShader = CompileShader(Vertex_Shader, vertexShaderSource);
+		
+		/*
+		* Called for each pixel that's inside the triangle, filling it.
+		* Decides the color of the pixel.
+		*/
+		GLuint fragmentShader = CompileShader(Fragment_Shader, fragmentShaderSource);
+		
+		if (!vertexShader || !fragmentShader)
+		{
 			glDeleteShader(vertexShader);
 			glDeleteShader(fragmentShader);
-
-			GLint success;
-			char infoLog[512];
-
-			glGetProgramiv(m_shaderProgramImpl, GL_LINK_STATUS, &success);
-			if (!success) {
-				glGetProgramInfoLog(m_shaderProgramImpl, 512, NULL, infoLog);
-				glDeleteProgram(m_shaderProgramImpl);
 				
-				throw std::runtime_error(std::string("ERROR::SHADER::PROGRAM::LINKING_FAILED\n") + infoLog);
-			}
+			throw std::runtime_error("Failed creating shaders!");
 		}
-	};
-	
-#pragma endregion
+
+		// Create program
+		m_shaderProgram = glCreateProgram();
+		
+		// Attach shaders and link
+		glAttachShader(m_shaderProgram, vertexShader);
+		glAttachShader(m_shaderProgram, fragmentShader);
+		glLinkProgram(m_shaderProgram);
+			
+		// Clean up individual shaders
+		glDeleteShader(vertexShader);
+		glDeleteShader(fragmentShader);
+
+		GLint success;
+		char infoLog[512];
+
+		glGetProgramiv(m_shaderProgram, GL_LINK_STATUS, &success);
+		if (!success) {
+			glGetProgramInfoLog(m_shaderProgram, 512, NULL, infoLog);
+			glDeleteProgram(m_shaderProgram);
+				
+			throw std::runtime_error(std::string("ERROR::SHADER::PROGRAM::LINKING_FAILED\n") + infoLog);
+		}
+	}
 	
 	// ---------------------------------------------------------
 	// Renderer
@@ -373,14 +356,13 @@ namespace Engineering2D
 			1, 2, 3    // second triangle
 		};
 		
-		m_vao = std::make_unique<VAO_Impl>();
+		m_vao = std::make_unique<VAO>();
 		
 		// Bind VAO
 		m_vao->Bind();
-		
-		m_vbo = std::make_unique<VBO_Impl>(20, vertices);
-		m_ebo = std::make_unique<EBO_Impl>(6, indices);
-		m_shaderProgram = std::make_unique<ShaderProgram_Impl>();
+		m_vbo = std::make_unique<VBO>(20, vertices);
+		m_ebo = std::make_unique<EBO>(6, indices);
+		m_shaderProgram = std::make_unique<ShaderProgram>();
 		
 		m_shaderProgram->UseProgram();
 		

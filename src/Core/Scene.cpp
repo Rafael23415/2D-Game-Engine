@@ -54,20 +54,25 @@ namespace Engineering2D
             
             m_renderer->ClearContext();
 
+            // Fixed Update
             while (m_timePassed >= m_fixedTimeStep)
             {
+                m_physicsWorld->WorldFixedUpdate(m_fixedTimeStep);
+
                 for (auto it = m_actors.begin(); it != m_actors.end(); ++it)
                 {
                     (*it)->FixedUpdate(m_fixedTimeStep);
+                    (*it)->InternalFixedUpdate(m_fixedTimeStep);
                 }
                 
-                m_physicsWorld->WorldFixedUpdate(m_fixedTimeStep);
                 m_timePassed -= m_fixedTimeStep;
             }
             
+            // Update
             for (auto it = m_actors.begin(); it != m_actors.end();)
             {
                 (*it)->Update(deltaTime);
+                (*it)->InternalAnimationUpdate(deltaTime);
                 
                 if ((*it)->HasTexture())
                 {
