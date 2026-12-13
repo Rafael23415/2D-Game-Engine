@@ -12,7 +12,7 @@ TestActor::TestActor(const std::string& name, Vector2D position, float rotation,
 {
 }
 
-void TestActor::Start()
+void TestActor::OnStart()
 {
 	m_attributes.transform = m_transform;
 	m_attributes.type = Dynamic;
@@ -22,15 +22,14 @@ void TestActor::Start()
 	PlayAnimation("attack");
 }
 
-void TestActor::Update(float deltaTime)
+void TestActor::OnUpdate(float deltaTime)
 {
 }
 
-void TestActor::FixedUpdate(float timeStep)
+void TestActor::OnFixedUpdate(float timeStep)
 {
 }
 
-void TestActor::Destroy()
+void TestActor::OnDestroy()
 {
-	Actor::Destroy();
 }

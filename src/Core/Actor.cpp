@@ -61,16 +61,6 @@ namespace Engineering2D
         return m_transform;
     }
 
-    const Texture* Actor::GetTexture() const
-    {
-        return m_texture.lock().get();
-    }
-
-    const Animator* Actor::GetAnimator() const
-    {
-        return m_animator.get();
-    }
-
     void Actor::SetPosition(const Vector2D& position)
     {
         m_transform.position = position;
@@ -91,60 +81,9 @@ namespace Engineering2D
         m_texture = texture;
     }
 
-    void Actor::SetPhysicsBody(const std::shared_ptr<PhysicsBody> body)
-    {
-        m_body = body;
-    }
-
-    const PhysicsAttributes& Actor::GetAttributes() const
-    {
-        return m_attributes;
-    }
-
-    void Actor::InternalFixedUpdate(float timeStep)
-    {
-        Vector2D position = m_body.lock()->GetTransform().position;
-
-        if(HasTexture())
-        {
-            Vector2DInt frameSize = m_texture.lock()->GetFrameSize();
-            Vector2D floatFrameSize = Vector2D{ (float)frameSize.x, (float)frameSize.y };
-            m_transform.position = position * floatFrameSize;
-        }
-        else
-        {
-            m_transform.position = position;
-        }
-
-        m_transform.rotation = m_body.lock()->GetTransform().rotation;
-    }
-
-    void Actor::InternalAnimationUpdate(float deltaTime)
-    {
-        if (m_animator)
-        {
-            m_animator->Update(deltaTime);
-        }
-    }
-
-    void Actor::Destroy()
-    {
-        m_waitingDestroy = true;
-    }
-    
     void Actor::SetActive(bool active)
     {
         m_active = active;
-    }
-
-    bool Actor::HasAnimator() const
-    {
-        return m_animator != nullptr;
-    }
-
-    bool Actor::HasTexture() const
-    {
-        return m_texture.lock() != nullptr;
     }
 
     bool Actor::IsActive() const
@@ -152,11 +91,15 @@ namespace Engineering2D
         return m_active;
     }
 
-    bool Actor::IsWaitingDestroy() const
+    void Actor::Destroy()
     {
-        return m_waitingDestroy;
+        if (m_waitingDestroy) return;
+        
+        m_waitingDestroy = true;
+        m_body.reset();
+        OnDestroy();
     }
-
+    
     void Actor::CreateAnimation(const std::string& name, const std::vector<int>& animation, float speed)
     {
         if (!m_animator)
@@ -177,5 +120,75 @@ namespace Engineering2D
         {
             Debug::LogWarning("Trying to play animation in actor with no animator. Before Actor::Start(), try setting m_hasAnimator = true");
         }
+    }
+
+    void Actor::SetPhysicsBody(const std::shared_ptr<PhysicsBody>& body)
+    {
+        m_body = body;
+    }
+    
+    const PhysicsAttributes& Actor::GetAttributes() const
+    {
+        return m_attributes;
+    }
+    
+    const Animator* Actor::GetAnimator() const
+    {
+        return m_animator.get();
+    }
+
+    bool Actor::HasAnimator() const
+    {
+        return m_animator != nullptr;
+    }
+
+    const Texture* Actor::GetTexture() const
+    {
+        return m_texture.lock().get();
+    }
+
+    bool Actor::HasTexture() const
+    {
+        return m_texture.lock() != nullptr;
+    }
+
+    void Actor::Start()
+    {
+        OnStart();
+    }
+
+    void Actor::FixedUpdate(float timeStep)
+    {
+        Vector2D position = m_body.lock()->GetTransform().position;
+
+        if(HasTexture())
+        {
+            Vector2DInt frameSize = m_texture.lock()->GetFrameSize();
+            Vector2D floatFrameSize = Vector2D{ (float)frameSize.x, (float)frameSize.y };
+            m_transform.position = position * floatFrameSize;
+        }
+        else
+        {
+            m_transform.position = position;
+        }
+
+        m_transform.rotation = m_body.lock()->GetTransform().rotation;
+        
+        OnFixedUpdate(timeStep);
+    }
+
+    void Actor::Update(float deltaTime)
+    {
+        if (m_animator)
+        {
+            m_animator->Update(deltaTime);
+        }
+        
+        OnUpdate(deltaTime);
+    }
+    
+    bool Actor::IsWaitingDestroy() const
+    {
+        return m_waitingDestroy;
     }
 }

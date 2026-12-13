@@ -32,17 +32,19 @@ namespace Engineering2D
         void SetScale(const Math::Vector2D& scale);
         void SetTexture(const std::shared_ptr<Texture>& texture);
         
-        virtual void Start() = 0;
-        virtual void Update(float deltaTime) = 0;
-        virtual void FixedUpdate(float timeStep) = 0;
-        virtual void Destroy();
-        
         virtual void SetActive(bool active);
         bool IsActive() const;
     
+        void Destroy();
+        
     protected:
         void CreateAnimation(const std::string& name, const std::vector<int>& animation, float speed = 0);
         void PlayAnimation(const std::string& name) const;
+        
+        virtual void OnStart() = 0;
+        virtual void OnUpdate(float deltaTime) = 0;
+        virtual void OnFixedUpdate(float timeStep) = 0;
+        virtual void OnDestroy() = 0;
         
         std::string m_name;
         Math::Transform m_transform;
@@ -56,7 +58,7 @@ namespace Engineering2D
         PhysicsAttributes m_attributes;
 
     private:
-        void SetPhysicsBody(const std::shared_ptr<PhysicsBody> body);
+        void SetPhysicsBody(const std::shared_ptr<PhysicsBody>& body);
         const PhysicsAttributes& GetAttributes() const;
 
         const Animator* GetAnimator() const;
@@ -65,8 +67,9 @@ namespace Engineering2D
         const Texture* GetTexture() const;
         bool HasTexture() const;
 
-        void InternalFixedUpdate(float timeStep);
-        void InternalAnimationUpdate(float deltaTime);
+        void Start();
+        void FixedUpdate(float timeStep);
+        void Update(float deltaTime);
         bool IsWaitingDestroy() const;
     };
 }

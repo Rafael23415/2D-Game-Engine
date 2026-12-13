@@ -14,8 +14,8 @@ public:
 	TestActor(const std::string& name, Math::Vector2D position = Math::Vector2D::zero(), float rotation = 0.0f, Math::Vector2D scale = Math::Vector2D::one());
 
 	// Inherited via Actor
-	void Start() override;
-	void Update(float deltaTime) override;
-	void FixedUpdate(float timeStep) override;
-	void Destroy() override;
+	void OnStart() override;
+	void OnUpdate(float deltaTime) override;
+	void OnFixedUpdate(float timeStep) override;
+	void OnDestroy() override;
 };

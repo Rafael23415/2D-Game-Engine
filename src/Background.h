@@ -10,7 +10,8 @@ public:
     Background(const std::string& name, const Math::Transform& transform);
     Background(const std::string& name, const Math::Vector2D& position, float rotation, const Math::Vector2D& scale);
     
-    void Start() override;
-    void Update(float deltaTime) override;
-    void FixedUpdate(float timeStep) override;
+    void OnStart() override;
+    void OnUpdate(float deltaTime) override;
+    void OnFixedUpdate(float timeStep) override;
+    void OnDestroy() override;
 };

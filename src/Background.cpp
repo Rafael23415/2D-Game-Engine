@@ -12,15 +12,19 @@ Background::Background(const std::string& name, const Math::Vector2D& position, 
 {
 }
 
-void Background::Start()
+void Background::OnStart()
 {
 }
 
-void Background::Update(float deltaTime)
+void Background::OnUpdate(float deltaTime)
 {
 }
 
-void Background::FixedUpdate(float timeStep)
+void Background::OnFixedUpdate(float timeStep)
 {
     m_transform.position.y += 25 * timeStep;
+}
+
+void Background::OnDestroy()
+{
 }

@@ -59,10 +59,9 @@ namespace Engineering2D
             {
                 m_physicsWorld->WorldFixedUpdate(m_fixedTimeStep);
 
-                for (auto it = m_actors.begin(); it != m_actors.end(); ++it)
+                for (auto& actor : m_actors)
                 {
-                    (*it)->FixedUpdate(m_fixedTimeStep);
-                    (*it)->InternalFixedUpdate(m_fixedTimeStep);
+                    actor->FixedUpdate(m_fixedTimeStep);
                 }
                 
                 m_timePassed -= m_fixedTimeStep;
@@ -72,7 +71,6 @@ namespace Engineering2D
             for (auto it = m_actors.begin(); it != m_actors.end();)
             {
                 (*it)->Update(deltaTime);
-                (*it)->InternalAnimationUpdate(deltaTime);
                 
                 if ((*it)->HasTexture())
                 {

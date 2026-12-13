@@ -44,7 +44,7 @@ namespace Engineering2D
 		PhysicsBody(uint64_t id);
 		~PhysicsBody() = default;
 
-		const Math::Transform& GetTransform() const;
+		const Math::Transform GetTransform() const;
 		const uint64_t GetID() const;
 		
 	private:

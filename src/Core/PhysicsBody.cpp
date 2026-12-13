@@ -2,6 +2,8 @@
 
 #include <box2d/box2d.h>
 
+#include "Debug.h"
+
 namespace Engineering2D
 {
 	using namespace Math;
@@ -10,7 +12,7 @@ namespace Engineering2D
 	{
 	}
 
-	const Transform& PhysicsBody::GetTransform() const
+	const Transform PhysicsBody::GetTransform() const
 	{
 		auto transform = b2Body_GetTransform(b2LoadBodyId(m_id));
 		const Transform bodyTransform { { transform.p.x, transform.p.y }, b2Rot_GetAngle({ transform.q.c, transform.q.s }) };

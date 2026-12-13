@@ -6,8 +6,6 @@
 
 namespace Engineering2D
 {
-	#define ID (b2LoadWorldId(m_id))
-	
 	using namespace Math;
 
 	PhysicsWorld::PhysicsWorld(const Vector2D& gravity)
@@ -17,12 +15,22 @@ namespace Engineering2D
 		
 		m_id = b2StoreWorldId(b2CreateWorld(&worldDef));
 	}
+
+	PhysicsWorld::~PhysicsWorld()
+	{
+		for (auto it = m_bodies.end() - 1; it != m_bodies.begin(); --it)
+		{
+			b2DestroyBody(b2LoadBodyId((*it)->GetID()));
+		}
+		
+		b2DestroyWorld(b2LoadWorldId(m_id));
+	}
 	
 	PhysicsWorld::PhysicsWorld(PhysicsWorld&& other) noexcept
 	{
 		if (this != &other)
 		{
-			auto worldID = ID;
+			auto worldID = b2LoadWorldId(m_id);
 			if (b2World_IsValid(worldID))
 			{
 				b2DestroyWorld(worldID);
@@ -37,7 +45,7 @@ namespace Engineering2D
 	{
 		if (this != &other)
 		{
-			auto worldID = ID;
+			auto worldID = b2LoadWorldId(m_id);
 			if (b2World_IsValid(worldID))
 			{
 				b2DestroyWorld(worldID);
@@ -64,7 +72,7 @@ namespace Engineering2D
 		bodyDef.motionLocks.linearX = attributes.lockVelocityX;
 		bodyDef.motionLocks.linearY = attributes.lockVelocityY;
 		
-		PhysicsBody body { b2StoreBodyId(b2CreateBody(ID, &bodyDef)) };
+		PhysicsBody body { b2StoreBodyId(b2CreateBody(b2LoadWorldId(m_id), &bodyDef)) };
 		
 		if (!b2Body_IsValid(b2LoadBodyId(body.GetID())))
 		{
@@ -99,6 +107,6 @@ namespace Engineering2D
 
 	void PhysicsWorld::WorldFixedUpdate(float timeStep) const
 	{
-		b2World_Step(ID, timeStep, m_subStepCount);
+		b2World_Step(b2LoadWorldId(m_id), timeStep, m_subStepCount);
 	}
 }
