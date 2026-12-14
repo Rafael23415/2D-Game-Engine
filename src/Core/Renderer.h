@@ -33,12 +33,6 @@ namespace Engineering2D
 		unsigned int m_vao = 0;
 	};
 
-	enum ShaderType
-	{
-		Vertex_Shader,
-		Fragment_Shader
-	};
-
 	class EBO
 	{
 	public:
@@ -47,6 +41,12 @@ namespace Engineering2D
 
 	private:
 		unsigned int m_ebo = 0;
+	};
+
+	enum ShaderType
+	{
+		Vertex_Shader,
+		Fragment_Shader
 	};
 
 	class ShaderProgram

@@ -1,5 +1,6 @@
 ﻿#include "Actor.h"
 #include "Debug.h"
+#include "UnitsConvertion.h"
 
 namespace Engineering2D
 {
@@ -159,21 +160,16 @@ namespace Engineering2D
 
     void Actor::FixedUpdate(float timeStep)
     {
-        Vector2D position = m_body.lock()->GetTransform().position;
-
-        if(HasTexture())
+        if(m_body.lock() != nullptr)
         {
-            Vector2DInt frameSize = m_texture.lock()->GetFrameSize();
-            Vector2D floatFrameSize = Vector2D{ (float)frameSize.x, (float)frameSize.y };
-            m_transform.position = position * floatFrameSize;
+            m_transform.position = UnitsConvertion::MetersToPixels<Vector2D>(m_body.lock()->GetTransform().position);
+            m_transform.rotation = m_body.lock()->GetTransform().rotation;
         }
         else
         {
-            m_transform.position = position;
+            Debug::LogError("Physics Body not created in ", m_name);
         }
 
-        m_transform.rotation = m_body.lock()->GetTransform().rotation;
-        
         OnFixedUpdate(timeStep);
     }
 

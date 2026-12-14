@@ -97,7 +97,7 @@ namespace Engineering2D
 	}
 	
 	// ---------------------------------------------------------
-	// VAO implementation
+	// VAO
 	// ---------------------------------------------------------
 	
 	VAO::VAO()
@@ -134,7 +134,7 @@ namespace Engineering2D
 	}
 	
 	// ---------------------------------------------------------
-	// EBO implementation
+	// EBO
 	// ---------------------------------------------------------
 
 	EBO::EBO(const int amount, const unsigned int indices[])
@@ -157,7 +157,7 @@ namespace Engineering2D
 	}
 	
 	// ---------------------------------------------------------
-	// Shader Program implementation
+	// Shader Program
 	// ---------------------------------------------------------
 	
 	ShaderProgram::ShaderProgram()

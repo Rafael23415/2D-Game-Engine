@@ -39,7 +39,7 @@ namespace Engineering2D
             return ref;
         }
         
-        std::shared_ptr<Texture> CreateTexture(const char* filePath, Math::Vector2DInt tilling) const;
+        std::shared_ptr<Texture> CreateTexture(const char* filePath, Math::Vector2DInt tilling = Math::Vector2DInt::one()) const;
 
         bool IsRunning() const;
         

@@ -3,6 +3,7 @@
 #include <box2d/box2d.h>
 
 #include "Debug.h"
+#include "UnitsConvertion.h"
 
 namespace Engineering2D
 {
@@ -18,41 +19,53 @@ namespace Engineering2D
 
 	PhysicsWorld::~PhysicsWorld()
 	{
-		for (auto it = m_bodies.end() - 1; it != m_bodies.begin(); --it)
+		auto world_id = b2LoadWorldId(m_id);
+		
+		Debug::Log("Number of physics bodies: ", b2World_GetCounters(world_id).bodyCount);
+		Debug::Log("Number of bodies: ", m_bodies.size());
+
+		for (auto& body : m_bodies)
 		{
-			b2DestroyBody(b2LoadBodyId((*it)->GetID()));
+			auto body_id = b2LoadBodyId(body->GetID());
+			if (b2Body_IsValid(body_id))
+			{
+				b2DestroyBody(body_id);
+			}
 		}
 		
-		b2DestroyWorld(b2LoadWorldId(m_id));
+		if(b2World_IsValid(world_id))
+		{
+			b2DestroyWorld(world_id);
+		}
 	}
 	
 	PhysicsWorld::PhysicsWorld(PhysicsWorld&& other) noexcept
 	{
-		if (this != &other)
+		if (this == &other) return;
+		
+		auto worldID = b2LoadWorldId(other.m_id);
+		if (b2World_IsValid(worldID))
 		{
-			auto worldID = b2LoadWorldId(m_id);
-			if (b2World_IsValid(worldID))
-			{
-				b2DestroyWorld(worldID);
-			}
-			
-			m_id = other.m_id;
-			other.m_id = 0;
+			b2DestroyWorld(worldID);
 		}
+			
+		m_id = other.m_id;
+		other.m_id = 0;
+		m_bodies = std::move(other.m_bodies);
 	}
 
 	PhysicsWorld& PhysicsWorld::operator=(PhysicsWorld&& other) noexcept
 	{
-		if (this != &other)
-		{
-			auto worldID = b2LoadWorldId(m_id);
-			if (b2World_IsValid(worldID))
-			{
-				b2DestroyWorld(worldID);
-			}
+		if (this == &other) return *this;
 			
-			m_id = other.m_id;
-			other.m_id = 0;
+		m_id = other.m_id;
+		other.m_id = 0;
+		m_bodies = std::move(other.m_bodies);
+		
+		auto worldID = b2LoadWorldId(other.m_id);
+		if (b2World_IsValid(worldID))
+		{
+			b2DestroyWorld(worldID);
 		}
 		
 		return *this;
@@ -91,7 +104,7 @@ namespace Engineering2D
 		shapeDef.filter.maskBits = attributes.filterMask;
 		shapeDef.filter.groupIndex = attributes.groupIndex;
 		
-		b2Polygon box = b2MakeBox(0.5f, 0.5f);
+		b2Polygon box = b2MakeBox(attributes.transform.scale.x / 2, attributes.transform.scale.y / 2);
 		b2ShapeId shapeId = b2CreatePolygonShape(b2LoadBodyId(body.GetID()), &shapeDef, &box);
 		
 		if (!b2Shape_IsValid(shapeId))
@@ -107,6 +120,6 @@ namespace Engineering2D
 
 	void PhysicsWorld::WorldFixedUpdate(float timeStep) const
 	{
-		b2World_Step(b2LoadWorldId(m_id), timeStep, m_subStepCount);
+		b2World_Step(b2LoadWorldId(m_id), timeStep, SUB_STEP_COUNT);
 	}
 }

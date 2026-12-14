@@ -16,7 +16,7 @@ namespace Engineering2D
 	public:
 		PhysicsWorld(const Math::Vector2D& gravity = { 0.0f, -9.8f });
 		~PhysicsWorld();
-		// 1 m = 32 pixels
+		
 		PhysicsWorld(const PhysicsWorld&) = delete;
 		PhysicsWorld& operator=(const PhysicsWorld&) = delete;
 		PhysicsWorld(PhysicsWorld&& other) noexcept;
@@ -28,7 +28,7 @@ namespace Engineering2D
 
 	private:
 		uint32_t m_id = 0;
-		int m_subStepCount = 4;
+		static constexpr int SUB_STEP_COUNT = 4;
 		
 		std::vector<std::shared_ptr<PhysicsBody>> m_bodies;
 	};

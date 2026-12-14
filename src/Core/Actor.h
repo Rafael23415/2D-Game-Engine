@@ -43,7 +43,7 @@ namespace Engineering2D
         
         virtual void OnStart() = 0;
         virtual void OnUpdate(float deltaTime) = 0;
-        virtual void OnFixedUpdate(float timeStep) = 0;
+        virtual void OnFixedUpdate( float timeStep) = 0;
         virtual void OnDestroy() = 0;
         
         std::string m_name;

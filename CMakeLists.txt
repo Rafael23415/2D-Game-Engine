@@ -18,6 +18,7 @@ find_package(box2d CONFIG REQUIRED)
 add_executable(${PROJECT_NAME}
         src/main.cpp
         src/TestActor.h src/TestActor.cpp
+        src/Floor.h src/Floor.cpp
         src/Background.h src/Background.cpp
         src/Core/Scene.h src/Core/Scene.cpp
         src/Core/PhysicsWorld.h src/Core/PhysicsWorld.cpp
@@ -30,6 +31,7 @@ add_executable(${PROJECT_NAME}
         src/Math/Vector2D.h src/Math/Vector2D.cpp
         src/Math/Vector2DInt.h src/Math/Vector2DInt.cpp
         src/Math/Transform.h src/Math/Transform.cpp
+        src/Math/UnitsConvertion.h
         src/Debug/Debug.h
         src/External/stb_image.cpp
         src/Shaders/Vertex.shader src/Shaders/Fragment.shader 
