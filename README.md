@@ -110,7 +110,7 @@ The build copies the `assets/` folder next to the executable, and the game loads
 ### Windows (PowerShell)
 
 ```powershell
-cmake --build build
+cmake --build --preset debug
 
 cd build\Debug
 .\Engineering2D.exe
